@@ -24,10 +24,6 @@ Pour l'utiliser hors ligne, télécharger le dépôt (**Code → Download ZIP**)
 
 Les indices non spatiaux et la plupart des indices spatiaux ont été contrôlés avec la bibliothèque Python [`segregation`](https://github.com/pysal/segregation) (PySAL).
 
-## Citer Cgreg
-
-> SOIDRIDINE Mohamed (2026), *Cgreg : calcul d'indices de ségrégation résidentielle*, version 1.0.
-
 ## Licence
 
 Cgreg est distribué sous [licence MIT](LICENSE) : chacun peut l'utiliser, le modifier et le partager librement, en conservant la mention de l'auteur.

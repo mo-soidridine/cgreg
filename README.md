@@ -12,10 +12,10 @@ Cgreg calcule des indices de ségrégation résidentielle et des statistiques d'
 ## Utilisation
 
 1. Ouvrir Cgreg : **https://mo-soidridine.github.io/cgreg/**
-2. Importer une couche (GeoJSON ou Shapefile avec ses fichiers `.shp`, `.shx`, `.dbf` et `.prj`, éventuellement dans un `.zip`). Un tableau CSV ou Excel suffit pour les indices non spatiaux.
+2. Importer les données (GeoJSON ou Shapefile avec ses fichiers `.shp`, `.shx`, `.dbf` et `.prj`, éventuellement dans un `.zip`, CSV ou Excel). Possibilité de réaliser une jointure si nécéssaire.
 3. Choisir les groupes de population à comparer, en effectifs.
 4. Choisir les indices ainsi que leurs paramètres.
-5. Cliquer sur **Calculer les indices**.
+5. Lancer l'analyse en cliquant sur **Calculer les indices**.
 
 Les formules et les références sont détaillées dans le menu **Aide** de l'application.
 

@@ -21,7 +21,7 @@ Il est aussi possible d'obtenir des données et des contours officiels directeme
 4. Choisir les indices ainsi que leurs paramètres.
 5. Lancer l'analyse en cliquant sur **Calculer les indices**.
 
-Les formules et les références sont détaillées dans le menu **Aide** de l'application.
+Le [manuel d'utilisation (PDF)](https://mo-soidridine.github.io/cgreg/manuel.pdf) décrit chaque étape avec des captures d'écran et des exemples. Les formules et les références sont détaillées dans le menu **Aide** de l'application.
 
 Pour l'utiliser hors ligne, télécharger le dépôt (**Code → Download ZIP**), l'extraire et ouvrir `index.html`. Une connexion reste nécessaire pour les données de l'Insee et les contours de l'IGN.
 

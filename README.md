@@ -1,13 +1,15 @@
 # Cgreg
 
-Cgreg calcule des indices de ségrégation résidentielle et des statistiques d'autocorrélation spatiale, directement dans le navigateur, sans installation. Les données importées restent sur votre ordinateur : elles ne sont envoyées à aucun serveur. Pour obtenir les données et les contours officiels, Cgreg transmet seulement à l'Insee, à l'IGN et à geo.api.gouv.fr le territoire recherché ou des codes de communes et de départements.
+Cgreg calcule des indices de ségrégation résidentielle et des statistiques d'autocorrélation spatiale, directement dans le navigateur, sans installation. Les données importées restent sur votre ordinateur : elles ne sont envoyées à aucun serveur.
+
+Il est aussi possible d'obtenir des données et des contours officiels directement dans Cgreg. Dans ce cas, Cgreg transmet seulement à l'Insee, à l'IGN et à geo.api.gouv.fr le territoire recherché ou des codes de communes et de départements.
 
 ## Fonctions
 
 - **Indices unigroupes, intergroupes et multigroupes** : dissimilarité, Gini, entropie, Atkinson, isolement, interaction, concentration, centralisation, regroupement.
 - **Autocorrélation spatiale** : I de Moran, LISA, Getis-Ord Gi*, Geary local, Moran local bivarié, join count local.
 - **Mesures locales cartographiables** : quotients de localisation, écarts standardisés, diversité de Shannon et de Simpson, indices locaux de Feitosa.
-- **Données de l'Insee** : recensements de 2012, 2017 et 2023, fichiers détail et Filosofi, par Iris, commune ou département selon les données.
+- **Données Insee** : l'analyse peut se faire sans importer de fichier, depuis le menu **Fichier → Données Insee**. Cgreg y utilise des API publiques (Insee, IGN, geo.api.gouv.fr), des fichiers lus sur data.gouv.fr et des données intégrées à ce dépôt. Voir [Sources de données](#sources-de-données).
 - **Contours de l'IGN** : ajoutés à un tableau Excel ou CSV d'après ses codes Insee.
 - **Exports** : Excel, CSV, GeoJSON, SVG et PNG.
 
@@ -22,6 +24,30 @@ Cgreg calcule des indices de ségrégation résidentielle et des statistiques d'
 Les formules et les références sont détaillées dans le menu **Aide** de l'application.
 
 Pour l'utiliser hors ligne, télécharger le dépôt (**Code → Download ZIP**), l'extraire et ouvrir `index.html`. Une connexion reste nécessaire pour les données de l'Insee et les contours de l'IGN.
+
+## Sources de données
+
+| Données | Années | Échelles | Source | Accès |
+|---|---|---|---|---|
+| Recensement de la population | 2023 | Iris, grand quartier, commune, département | Insee | API Melodi |
+| Recensement de la population | 2012, 2017 | Commune, département | Insee | API Melodi |
+| Recensement de la population : population, âge, catégories socioprofessionnelles, immigrés, nationalité | 2012, 2017 | Iris, grand quartier | Insee, IGN | Intégré au dépôt |
+| France métropolitaine par commune : population et catégories socioprofessionnelles | 2023 | Commune | Insee, IGN | Intégré au dépôt |
+| Revenus et pauvreté (Filosofi) | 2023 | Commune, département | Insee | API Melodi |
+| Revenus et pauvreté (Filosofi) | 2017 à 2021 | Commune | Insee | Fichier à télécharger |
+| Revenus et pauvreté (Filosofi) | 2013 à 2015, 2017 à 2021 | Iris | Insee | Fichier à télécharger |
+| Fichier détail Individus | 2020, 2021 | Iris, grand quartier, commune | Insee | Lecture à distance sur data.gouv.fr |
+| Fichier détail Individus | 2022, 2023 | Iris, grand quartier, commune | Insee | Fichier à télécharger |
+| Fichier détail Logements | 2022, 2023 | Iris, grand quartier, commune | Insee | Fichier à télécharger |
+| Contours | Actuels | Iris, commune, département | IGN | API Géoplateforme |
+| Listes des unités urbaines et des aires d'attraction, noms des grands quartiers | Actuels | | Insee | Intégré au dépôt |
+| Recherche de territoires | Actuels | Commune, intercommunalité, département, région | geo.api.gouv.fr | API Découpage administratif |
+
+- **API** : les données sont demandées au moment de l'analyse. Une connexion est nécessaire.
+- **Intégré au dépôt** : les données sont dans le dossier `lib`. Elles ne changent pas tant que le dépôt n'est pas mis à jour.
+- **Fichier à télécharger** : le fichier est à récupérer sur le site de l'Insee, puis à ouvrir dans Cgreg. Il reste sur votre ordinateur.
+
+En 2012 et 2017, les effectifs d'immigrés et d'étrangers par commune sont calculés à partir des Iris intégrés au dépôt ; ils ne sont pas proposés par département.
 
 ## Vérification des calculs
 

@@ -20,7 +20,7 @@
   --sw:330px;--bh:240px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--chrome);color:var(--ink);font:13px/1.4 Inter,"Segoe UI",Tahoma,Arial,sans-serif;font-feature-settings:"tnum" 1;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+body{margin:0;background:var(--chrome);color:var(--ink);font:12px/1.4 "Segoe UI",Inter,Tahoma,Arial,sans-serif;font-feature-settings:"tnum" 1;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 svg.i{width:16px;height:16px;flex:none;display:block}
 :focus-visible{outline:1px dotted #000;outline-offset:1px}
@@ -82,7 +82,7 @@ select:focus,input:focus{border-color:var(--selb);outline:none}
 #map .z:hover{stroke:#000;stroke-width:1.4}
 #map .ov{fill:none;stroke:#1a1a1a;stroke-width:var(--ow,1.2);vector-effect:non-scaling-stroke;pointer-events:none}
 #map .selp{fill:none;stroke:#00b7ff;stroke-width:2.5;vector-effect:non-scaling-stroke;pointer-events:none}
-#map text{font-family:Inter,"Segoe UI",Arial,sans-serif;fill:var(--ink)}
+#map text{font-family:"Segoe UI",Inter,Arial,sans-serif;fill:var(--ink)}
 .navbox{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:2px;background:var(--chrome);border:1px solid var(--line);padding:2px}
 #tip{position:absolute;pointer-events:none;background:#ffffe1;border:1px solid #767676;padding:4px 7px;display:none;max-width:280px;z-index:5;box-shadow:1px 2px 3px rgba(0,0,0,.15)}
 #tip b{display:block;font-weight:600}
@@ -99,7 +99,13 @@ select:focus,input:focus{border-color:var(--selb);outline:none}
 #pane{overflow:auto;min-height:0}
 .pad{padding:10px 12px}
 table{border-collapse:collapse}
-#pane>table{width:100%}
+#pane>table,#tBody>table{width:100%}
+.twrap{width:max-content;min-width:100%}
+.tfind{position:sticky;top:0;z-index:3;height:33px;background:#fff}
+.tfind>div{position:sticky;left:0;display:inline-flex;align-items:center;gap:10px;padding:5px 8px}
+#tQ{width:260px;height:23px;border:1px solid var(--edge);border-radius:2px;background:#fff;padding:0 6px}
+#tBody>table th{top:33px}
+#tBody>.note{max-width:640px}
 th,td{padding:2px 8px;border:1px solid var(--line2);text-align:right;white-space:nowrap;height:22px}
 th{position:sticky;top:0;background:#f3f3f3;font-weight:500;color:var(--ink);z-index:1;border-color:var(--line);border-top:0}
 th.s:hover{background:var(--hov)}
@@ -170,6 +176,20 @@ h4{margin:0 0 6px;font-size:13px;font-weight:600;display:flex;align-items:center
 #side{position:relative}
 #sideGrip{position:absolute;left:-5px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:4;touch-action:none}
 #sideGrip:hover,#sideGrip.on{background:var(--hovb)}
+/* limite entre les deux panneaux : tirer pour partager la hauteur, double-clic pour revenir au partage d'origine */
+#dockGrip{position:relative;flex:none;height:8px;margin:-6px 0;z-index:4;cursor:row-resize;touch-action:none}
+#dockGrip::before{content:"";position:absolute;left:0;right:0;top:2px;height:4px}
+#dockGrip::after{content:"";position:absolute;left:50%;top:3px;width:36px;height:2px;margin-left:-18px;background:var(--mut);opacity:.45}
+#dockGrip:hover::before,#dockGrip.on::before,#dockGrip:focus-visible::before{background:var(--hovb)}
+#side:has(.dock.min) #dockGrip{display:none}
+@media (min-width:861px){
+  #side.split .dock.top:not(.min){flex:var(--da) 1 0px}
+  #side.split .dock.bot:not(.min){flex:calc(100 - var(--da)) 1 0px}
+  /* la liste des variables suit la hauteur du panneau */
+  .dock.top .dbody{container-type:size}
+  .dock.top .grp{max-height:max(190px,calc(100cqh - 120px))}
+}
+@media (max-width:860px){#dockGrip{display:none}}
 .lrm{margin-left:6px;width:20px;height:20px;padding:0;border:1px solid transparent;background:none;color:var(--mut);cursor:default;flex:none;line-height:1;border-radius:2px}
 .lrm:hover{color:var(--red);background:var(--hov);border-color:var(--hovb)}
 .lrm.ask{width:auto;padding:0 6px;color:#fff;background:var(--red);border-color:var(--red)}
@@ -233,6 +253,59 @@ dialog::backdrop{background:rgba(0,0,0,.2)}
 dialog header{display:flex;align-items:center;padding:6px 8px 6px 12px;background:#fff;border-bottom:1px solid var(--line);font-weight:600}
 dialog header .btn{margin-left:auto}
 dialog .dc{padding:4px 14px 14px;max-height:70vh;overflow:auto;background:#fff}
+#dInsee{width:min(760px,94vw)}
+#dInsee .dc{max-height:82vh}
+#dInsee,#dIgn{--mut:#000;color:#000}
+#dIgn{width:min(560px,94vw)}
+#dIgn legend{color:#000}
+#gName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.gfile{display:flex;align-items:center;gap:10px}
+.gfile .btn{flex:none}
+#side{--mut:#000;--ink:#000;color:#000}
+#side legend,#side .fam{color:#000}
+#side .chk:has(input:disabled){opacity:.5}
+#dInsee legend{color:#000}
+.mlist[hidden]{display:none}
+.mfly .car{margin-left:auto;border:4px solid transparent;border-left-color:var(--mut);border-right:0}
+.mfly>button[aria-expanded=true]{background:var(--hov);border-color:var(--hovb)}
+.mfly .mlist button,#impPop button{padding-left:12px}
+.mfly .mlist,#impPop{min-width:210px}
+.inse[hidden]{display:none}
+.inse{display:grid;gap:10px;padding-top:12px!important}
+.inse input[type=search]{height:28px;width:100%;border:1px solid var(--edge);border-radius:2px;background:#fff;padding:0 6px}
+.inse select{width:100%}
+#iCom,#vCom{height:104px;padding:2px}
+#iCats,#vCats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 10px}
+.iact{display:flex;justify-content:flex-end;gap:8px}
+.iact .btn{height:30px}
+.iact .btn:disabled{opacity:.5}
+.inote{margin:0;color:var(--mut)}
+.iyr{grid-template-columns:minmax(0,1fr) 110px}
+#iYrNote:empty,#iTyp .inote:empty{display:none}
+.ityp{display:flex;flex-wrap:wrap;gap:4px 16px}.ityp .chk:has(input:disabled){opacity:.5}
+.dloc{border:1px solid var(--line2);padding:8px;display:grid;gap:8px;margin-top:8px}.dloc[hidden]{display:none}
+.dlocb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dlocb a[hidden]{display:none!important}.dlocb a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.dcol{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.dstack{display:grid;gap:6px;align-content:start}
+#dCom{height:84px;padding:2px}
+#dG1,#dG2,#dFil{display:grid;gap:8px}
+.vitem{border:1px solid var(--line2);padding:8px}
+.dv{display:flex;gap:8px}
+.dv .vsel{flex:1}.dv .vkeep{width:100px}
+.vbody{display:grid;gap:6px;margin-top:6px}.vbody:empty{display:none}
+.vbody input[type=text],.vbody input[type=number]{width:100%}
+.vtools{display:flex;gap:6px}
+.vlist{max-height:190px;overflow:auto;border:1px solid var(--line2);padding:4px 6px;display:grid;gap:3px 10px;align-items:center}
+.vlist.vg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.dstat{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:8px}
+.dtab{max-height:200px;overflow:auto;border:1px solid var(--line2);margin-bottom:8px}
+.dtab table{width:100%;border-collapse:collapse}
+.dtab th,.dtab td{padding:3px 8px;text-align:right;border-bottom:1px solid var(--line2)}
+.dtab th:first-child,.dtab td:first-child{text-align:left}
+.dopt input[type=number]{width:64px}
+@media (max-width:640px){.dcol,.vlist.vg{grid-template-columns:1fr}}
+.dlogt .ityp .chk:has(input[value=X]){display:none}
+
 dialog dt{font-weight:600;margin-top:12px}
 dialog dd{margin:2px 0 0}
 .fx{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:15px;color:#1f4f82}
@@ -284,10 +357,18 @@ dialog dd{margin:2px 0 0}
   <span class="app"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="0" y="0" width="5" height="5" fill="#b2182b"/><rect x="5.5" y="0" width="5" height="5" fill="#f4a582"/><rect x="11" y="0" width="5" height="5" fill="#d9d9d9"/><rect x="0" y="5.5" width="5" height="5" fill="#f4a582"/><rect x="5.5" y="5.5" width="5" height="5" fill="#d9d9d9"/><rect x="11" y="5.5" width="5" height="5" fill="#92c5de"/><rect x="0" y="11" width="5" height="5" fill="#d9d9d9"/><rect x="5.5" y="11" width="5" height="5" fill="#92c5de"/><rect x="11" y="11" width="5" height="5" fill="#2166ac"/></svg>Cgreg</span>
   <details class="menu"><summary>Fichier</summary><div class="mlist">
     <button data-a="new"><svg class="i"><use href="#i-new"/></svg>Nouveau projet</button>
-    <button data-a="open"><svg class="i"><use href="#i-open"/></svg>Importer une couche…</button>
-    <button data-a="tab"><svg class="i"><use href="#i-table"/></svg>Joindre un tableau…</button>
+    <div class="mfly"><button type="button" id="mIns" aria-haspopup="true" aria-expanded="false" aria-controls="mInsL"><svg class="i"><use href="#i-map"/></svg>Données Insee<span class="car" aria-hidden="true"></span></button><div class="mlist" id="mInsL" aria-label="Sources de l'Insee" hidden>
+      <button data-a="insee:rp">Recensement de la population…</button>
+      <button data-a="insee:det">Fichier détail (individus ou logements)…</button>
+      <button data-a="insee:filo">Filosofi (niveau de vie et pauvreté)…</button>
+    </div></div>
+    <div class="mfly"><button type="button" id="mImp" aria-haspopup="true" aria-expanded="false" aria-controls="mImpL"><svg class="i"><use href="#i-open"/></svg>Importer une couche<span class="car" aria-hidden="true"></span></button><div class="mlist" id="mImpL" aria-label="Formats à importer" hidden>
+      <button data-a="imp:shp" title="Un .zip, ou le .shp, le .dbf et le .prj choisis ensemble (Ctrl+clic)">Shapefile (.shp, .zip)…</button>
+      <button data-a="imp:json">GeoJSON (.geojson, .json)…</button>
+      <button data-a="imp:csv" title="Tableau joint à la couche ouverte, ou ouvert seul pour les indices non spatiaux">CSV (.csv, .txt)…</button>
+      <button data-a="imp:xls" title="Tableau joint à la couche ouverte, ou ouvert seul pour les indices non spatiaux">Excel (.xlsx, .xls)…</button>
+    </div></div>
     <button data-a="ov"><svg class="i"><use href="#i-layer"/></svg>Ajouter une couche d'habillage…</button>
-    <button data-a="example"><svg class="i"><use href="#i-db"/></svg>Ouvrir le jeu d'exemple</button>
     <hr>
     <button data-a="x:xlsx"><svg class="i"><use href="#i-xlsx"/></svg>Exporter les résultats (.xlsx)</button>
     <button data-a="x:csv"><svg class="i"><use href="#i-csv"/></svg>Exporter la table attributaire (.csv)</button>
@@ -333,10 +414,7 @@ dialog dd{margin:2px 0 0}
 
 <div id="toolbar" role="toolbar" aria-label="Outils">
   <button class="ib" id="bNew" title="Nouveau projet" aria-label="Nouveau projet"><svg class="i"><use href="#i-new"/></svg></button>
-  <button class="ib" id="bOpen" title="Importer une couche (GeoJSON ou shapefile)" aria-label="Importer une couche"><svg class="i"><use href="#i-open"/></svg></button>
-  <button class="ib" id="bEx" title="Ouvrir le jeu d'exemple" aria-label="Ouvrir le jeu d'exemple"><svg class="i"><use href="#i-db"/></svg></button>
-  <span class="tsep"></span>
-  <button class="ib" data-a="tab" title="Joindre un tableau CSV ou Excel à la couche, ou l'ouvrir seul pour les indices non spatiaux" aria-label="Joindre un tableau"><svg class="i"><use href="#i-table"/></svg></button>
+  <button class="ib impB" id="bOpen" title="Importer une couche (shapefile, GeoJSON, CSV ou Excel)" aria-label="Importer une couche" aria-haspopup="true" aria-expanded="false"><svg class="i"><use href="#i-open"/></svg></button>
   <button class="ib" data-a="ov" title="Ajouter une couche d'habillage" aria-label="Ajouter une couche d'habillage"><svg class="i"><use href="#i-layer"/></svg></button>
   <span class="tsep"></span>
   <button class="ib txt" id="bRun" title="Calculer les indices (Ctrl+Entrée)"><svg class="i"><use href="#i-run"/></svg>Calculer</button>
@@ -401,10 +479,11 @@ dialog dd{margin:2px 0 0}
         <div class="page on" id="pProj">
           <fieldset><legend>Données <span class="st" id="stData"></span></legend>
             <dl class="meta" id="meta"></dl>
-            <div class="row"><button class="btn" data-a="open"><svg class="i"><use href="#i-open"/></svg>Importer…</button><button class="btn" data-a="tab"><svg class="i"><use href="#i-table"/></svg>Joindre…</button></div>
+            <button class="btn impB" aria-haspopup="true" aria-expanded="false"><svg class="i"><use href="#i-open"/></svg>Importer une couche…</button>
+            <button class="btn" type="button" id="gOpen"><svg class="i"><use href="#i-map"/></svg>Ajouter les contours de l'IGN…</button>
             <input type="file" id="fGeo" accept=".geojson,.json,.zip,.shp,.shx,.dbf,.prj,.cpg" multiple hidden>
             <input type="file" id="fTab" accept=".csv,.txt,.xlsx,.xls" hidden>
-            <input type="file" id="fOv" accept=".geojson,.json,.zip,.shp,.shx,.dbf,.prj,.cpg" multiple hidden><button id="bTab" hidden></button><button id="bOv" hidden></button>
+            <input type="file" id="fOv" accept=".geojson,.json,.zip,.shp,.shx,.dbf,.prj,.cpg" multiple hidden><button id="bOv" hidden></button>
             <div id="joinBox"></div>
           </fieldset>
           <fieldset><legend>Variables <span class="st" id="stVar"></span></legend>
@@ -412,9 +491,10 @@ dialog dd{margin:2px 0 0}
               <label class="f"><span>Identifiant</span><select id="cId"></select></label>
               <label class="f"><span>Libellé</span><select id="cLab"></select></label>
             </div>
-            <div class="sub">Groupes comparés</div>
+            <div class="sub" id="grpT">Groupes comparés</div>
             <input type="search" id="grpQ" placeholder="Rechercher un champ…" aria-label="Rechercher un champ">
             <div class="grp" id="grpList"></div>
+            <label class="chk" title="Un indicateur donne une valeur par zone (niveau de vie, taux, indice). Il se cartographie et se teste avec Moran et LISA, mais il n'a ni quotient de localisation ni indice de ségrégation."><input type="checkbox" id="cIndic">Ce sont des indicateurs (revenu, taux…), pas des effectifs</label>
             <div class="sub">Population de référence</div>
             <label class="chk"><input type="radio" name="ref" value="sum" id="rSum" checked>Somme des groupes choisis</label>
             <label class="chk"><input type="radio" name="ref" value="field" id="rFld">Champ de population totale</label>
@@ -453,7 +533,7 @@ dialog dd{margin:2px 0 0}
           </fieldset>
           <fieldset><legend>Paramètres</legend>
             <label class="f"><span>Seuils des quotients de localisation</span><input type="text" id="pBreaks" value="0.5, 0.9, 1.1, 1.5"></label>
-            <label class="f"><span>Variable analysée par l'autocorrélation (Moran, LISA, Gi*, Geary, bivarié)</span><select id="pAv"><option value="count" selected>Effectif du groupe (données brutes)</option><option value="part">Part du groupe dans la population</option><option value="lq">Quotient de localisation</option></select></label>
+            <label class="f"><span>Variable analysée par l'autocorrélation (Moran, LISA, Gi*, Geary, bivarié)</span><select id="pAv"><option value="part" selected>Part du groupe dans la population</option><option value="count">Effectif du groupe (données brutes)</option><option value="lq">Quotient de localisation</option></select></label>
             <div class="row">
               <label class="f"><span>Voisinage</span><select id="pW"><option value="queen">Contiguïté reine</option><option value="rook">Contiguïté tour</option><option value="knn">k plus proches voisins</option></select></label>
               <label class="f"><span>k (voisins)</span><input type="number" id="pK" value="5" min="1" max="30" disabled></label>
@@ -507,10 +587,12 @@ dialog dd{margin:2px 0 0}
           </fieldset>
           <fieldset><legend>Mise en page</legend>
             <label class="f"><span>Titre de la carte</span><input type="text" id="rTitle" placeholder="Titre automatique"></label>
+            <label class="f" title="Propre à chaque carte. Laissez vide pour le titre automatique."><span>Titre de la légende</span><input type="text" id="rLeg" placeholder="Titre automatique"></label>
             <label class="f"><span>Source des données</span><input type="text" id="rSrc" placeholder="Nom du fichier importé"></label>
             <label class="f"><span>Réalisation</span><input type="text" id="rAuth" placeholder="Votre nom, Cgreg…"></label>
             <div class="row">
               <label class="chk"><input type="checkbox" id="oLeg" checked>Légende</label>
+              <label class="chk" title="En petit, sous la légende"><input type="checkbox" id="oMeth" checked>Méthode de discrétisation</label>
               <label class="chk"><input type="checkbox" id="oScale" checked>Échelle</label>
               <label class="chk"><input type="checkbox" id="oNorth" checked>Flèche du nord</label>
               <label class="chk"><input type="checkbox" id="oSrc" checked>Source</label>
@@ -548,6 +630,109 @@ dialog dd{margin:2px 0 0}
     <div class="row"><button class="btn" id="peAdd">Ajouter une couleur</button><button class="btn" id="peRev">Inverser l'ordre</button></div>
     <div class="msg w" id="peMsg" style="display:none"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close="dPal">Annuler</button><button class="btn" id="peSave" style="font-weight:600">Enregistrer et appliquer</button></div>
+  </div>
+</dialog>
+<dialog id="dInsee" aria-labelledby="iTitle">
+  <header><span id="iTitle">Données Insee</span><button class="btn" data-close="dInsee">Fermer</button></header>
+  <div class="dc">
+    <div class="inse" id="pRP">
+    <fieldset><legend>Territoire</legend>
+      <select id="iTy" aria-label="Type de territoire"></select>
+      <input type="search" id="iQ" placeholder="Nom ou code Insee, par exemple Marseille" aria-label="Rechercher un territoire" autocomplete="off">
+      <select id="iCom" size="5" aria-label="Territoires trouvés"></select>
+    </fieldset>
+    <fieldset><legend>Zones à comparer</legend>
+      <label class="chk"><input type="radio" name="iEch" value="iris" checked>Iris (environ 2 000 habitants)</label>
+      <label class="chk"><input type="radio" name="iEch" value="quartier">Grands quartiers de l'Insee (regroupements d'Iris)</label>
+      <label class="chk"><input type="radio" name="iEch" value="commune" disabled>Communes entières</label>
+      <label class="chk"><input type="radio" name="iEch" value="departement" disabled>Départements (France métropolitaine)</label>
+      <div id="iTyp"></div>
+    </fieldset>
+    <fieldset><legend>Population</legend>
+      <div class="row iyr"><label class="f"><span>Thème</span><select id="iTh"></select></label><label class="f"><span>Recensement</span><select id="iYr"></select></label></div>
+      <div class="inote" id="iYrNote"></div>
+      <div class="sub" id="iCatT">Groupes à comparer (au moins deux)</div>
+      <div id="iCats"></div>
+    </fieldset>
+    <div class="msg" id="iMsg" role="status" hidden></div>
+    <div class="iact"><button class="btn" id="iLoad" disabled>Charger seulement</button><button class="btn" id="iRun" disabled><svg class="i"><use href="#i-run"/></svg>Charger et calculer</button></div>
+    <p class="inote">Sources : recensement de la population (Insee), contours Iris (IGN-Insee).</p>
+    </div>
+    <div class="inse" id="pDet" hidden>
+    <fieldset><legend>Territoire et zones</legend>
+      <div class="dcol">
+        <div class="dstack">
+          <select id="dTy" aria-label="Type de territoire"></select>
+          <input type="search" id="dQ" placeholder="Nom ou code Insee, par exemple Brest" aria-label="Rechercher un territoire" autocomplete="off">
+          <select id="dCom" size="4" aria-label="Territoires trouvés"></select>
+        </div>
+        <div class="dstack">
+          <label class="f"><span>Compter</span><select id="dKind"><option value="ind">Des individus</option><option value="log">Des logements</option></select></label>
+          <label class="f"><span>Recensement</span><select id="dYr"></select></label>
+          <label class="chk"><input type="radio" name="dEch" value="iris" checked>Iris</label>
+          <label class="chk"><input type="radio" name="dEch" value="quartier">Grands quartiers de l'Insee</label>
+          <label class="chk"><input type="radio" name="dEch" value="commune" disabled><span id="dComL">Communes découpées en Iris</span></label>
+        </div>
+      </div>
+      <div id="dTyp"></div>
+      <div class="dloc" id="dLoc" hidden><div id="dLocT"></div>
+        <div class="dlocb"><a class="btn" id="dLocA" target="_blank" rel="noopener"></a><button class="btn" id="dLocB" type="button"></button><a id="dLocP" target="_blank" rel="noopener">Page de l'Insee</a></div>
+        <input type="file" id="dLocF" accept=".parquet" hidden aria-label="Fichier détail téléchargé">
+      </div>
+    </fieldset>
+    <fieldset><legend>Groupes à comparer</legend><div id="dG1"></div>
+      <div class="sub">Croiser avec une deuxième variable (facultatif)</div><div id="dG2"></div>
+    </fieldset>
+    <fieldset><legend>Filtres (facultatif)</legend><div id="dFil"></div>
+      <div><button class="btn" id="dAdd" type="button">Ajouter un filtre</button></div>
+    </fieldset>
+    <div class="iact"><button class="btn" id="dRead" disabled>Lire les données et contrôler</button></div>
+    <div class="msg" id="dMsg" role="status" hidden></div>
+    <div id="dCtl" hidden></div>
+    <fieldset class="dopt"><legend>Calcul</legend>
+      <label class="f"><span>Population de référence</span><select id="dRef"><option value="sum">Somme des groupes comparés</option><option value="all" id="dRefA">Toute la population retenue par les filtres</option></select></label>
+      <label class="chk"><input type="checkbox" id="dMin">Exclure les zones de moins de <input type="number" id="dMinN" value="30" min="1" aria-label="Nombre minimal de lignes enquêtées"> <span id="dMinU">personnes enquêtées</span></label>
+    </fieldset>
+    <div class="iact"><button class="btn" id="dLoad" disabled>Charger seulement</button><button class="btn" id="dRun" disabled><svg class="i"><use href="#i-run"/></svg>Charger et calculer</button></div>
+    <p class="inote">Source : fichiers détail du recensement (Insee, data.gouv.fr).</p>
+    </div>
+    <div class="inse" id="pFil" hidden>
+    <fieldset><legend>Territoire</legend>
+      <select id="vTy" aria-label="Type de territoire"></select>
+      <input type="search" id="vQ" placeholder="Nom ou code Insee, par exemple Marseille" aria-label="Rechercher un territoire" autocomplete="off">
+      <select id="vCom" size="5" aria-label="Territoires trouvés"></select>
+    </fieldset>
+    <fieldset><legend>Zones et année</legend>
+      <label class="chk"><input type="radio" name="vEch" value="commune" disabled>Communes entières</label>
+      <label class="chk"><input type="radio" name="vEch" value="departement" disabled>Départements (France métropolitaine)</label>
+      <label class="chk"><input type="radio" name="vEch" value="iris" checked>Iris (communes de 5 000 habitants ou plus)</label>
+      <label class="f"><span>Année des revenus</span><select id="vYr"></select></label>
+      <div class="dloc" id="vLoc" hidden><div id="vLocT"></div>
+        <div class="dlocb"><a class="btn" id="vLocA" target="_blank" rel="noopener"></a><button class="btn" id="vLocB" type="button"></button><a id="vLocP" target="_blank" rel="noopener">Page de l'Insee</a></div>
+        <input type="file" id="vLocF" accept=".zip,.csv,.xlsx,.xls" hidden aria-label="Fichier Filosofi téléchargé">
+      </div>
+    </fieldset>
+    <fieldset><legend>Indicateurs</legend><div id="vCats"></div></fieldset>
+    <div class="msg" id="vMsg" role="status" hidden></div>
+    <div class="iact"><button class="btn" id="vLoad" disabled>Charger seulement</button><button class="btn" id="vRun" disabled><svg class="i"><use href="#i-run"/></svg>Charger et calculer</button></div>
+    <p class="inote">Source : Filosofi (Insee, DGFiP, Cnaf, Cnav, CCMSA).</p>
+    </div>
+  </div>
+</dialog>
+<dialog id="dIgn" aria-labelledby="gTitle">
+  <header><span id="gTitle">Ajouter les contours de l'IGN</span><button class="btn" data-close="dIgn">Fermer</button></header>
+  <div class="dc">
+    <div class="inse" id="pIgn">
+    <fieldset><legend>Tableau (Excel ou CSV)</legend>
+      <div class="gfile"><button class="btn" type="button" id="gFile"><svg class="i"><use href="#i-open"/></svg>Choisir un fichier…</button><span id="gName"></span></div>
+      <input type="file" id="gF" accept=".xlsx,.xls,.csv,.txt" hidden aria-label="Tableau à cartographier">
+    </fieldset>
+    <fieldset><legend>Correspondance</legend>
+      <div class="row"><label class="f"><span>Colonne du code Insee</span><select id="gCol"></select></label><label class="f"><span>Zones</span><select id="gEch"><option value="iris">Iris</option><option value="commune">Communes</option><option value="departement">Départements</option></select></label></div>
+    </fieldset>
+    <div class="msg" id="gMsg" role="status" hidden></div>
+    <div class="iact"><button class="btn" id="gRun" disabled>Charger</button></div>
+    </div>
   </div>
 </dialog>
 <dialog id="dAbout">
@@ -620,7 +805,7 @@ dialog dd{margin:2px 0 0}
     <dl>
       <dt>Quotient de localisation</dt><dd><span class="fx">QL<sub>i</sub> = (x<sub>i</sub>/t<sub>i</sub>) / (X/T)</span><br>1 : comme la moyenne du territoire ; &gt; 1 : sur-représentation. Les seuils des cinq classes (0,5 ; 0,9 ; 1,1 ; 1,5 par défaut) se modifient dans les Paramètres ou dans l'onglet Représentation.</dd>
       <dt>Entropie locale H2 (diversité)</dt><dd><span class="fx">H2<sub>i</sub> = −Σ<sub>m</sub> p<sub>im</sub> ln p<sub>im</sub> / ln K</span>, avec <i>p<sub>im</sub></i> la part du groupe <i>m</i> parmi les groupes choisis dans la zone. 0 : un seul groupe ; 1 : tous les groupes à parts égales.</dd>
-      <dt>I de Moran global</dt><dd><span class="fx">I = (n/S<sub>0</sub>) Σ<sub>i</sub> Σ<sub>j</sub> w<sub>ij</sub> z<sub>i</sub> z<sub>j</sub> / Σ z<sub>i</sub>²</span>, sur la variable choisie dans les paramètres : l'effectif du groupe par défaut, sinon sa part dans la population ou son quotient de localisation. <i>z</i> est l'écart à la moyenne ; la matrice de voisinage est standardisée en ligne. La part et le QL donnent exactement le même I, puisque le QL n'est que la part divisée par une constante <i>P</i>. La significativité est estimée par permutations aléatoires (pseudo p-value).</dd>
+      <dt>I de Moran global</dt><dd><span class="fx">I = (n/S<sub>0</sub>) Σ<sub>i</sub> Σ<sub>j</sub> w<sub>ij</sub> z<sub>i</sub> z<sub>j</sub> / Σ z<sub>i</sub>²</span>, sur la variable choisie dans les paramètres : la part du groupe dans la population par défaut, sinon son effectif ou son quotient de localisation. <i>z</i> est l'écart à la moyenne ; la matrice de voisinage est standardisée en ligne. La part et le QL donnent exactement le même I, puisque le QL n'est que la part divisée par une constante <i>P</i>. La significativité est estimée par permutations aléatoires (pseudo p-value).</dd>
       <dt>LISA (Moran local)</dt><dd><span class="fx">I<sub>i</sub> = (n−1) z<sub>i</sub> Σ<sub>j</sub> w<sub>ij</sub> z<sub>j</sub> / Σ z<sub>k</sub>²</span>, testé par permutations conditionnelles (Anselin, 1995). Classes : Haut-Haut et Bas-Bas (regroupements), Haut-Bas et Bas-Haut (valeurs atypiques), non significatif.</dd>
     </dl>
     <h4>Composition locale (compléments)</h4>
@@ -663,7 +848,6 @@ dialog dd{margin:2px 0 0}
       <dt>Moran local bivarié : un groupe dans la zone, l'autre autour</dt><dd>On lit « groupe x dans la zone, groupe y dans les voisines ». Haut-Haut : x élevé, entouré de zones où y est élevé (les deux groupes cohabitent à l'échelle du voisinage). Haut-Bas : x élevé, entouré de zones où y est faible ; c'est le signe d'un secteur où x est à l'écart de y. Bas-Haut : x faible au milieu de zones où y est fort. L'ordre compte : (cadres, ouvriers) et (ouvriers, cadres) sont deux cartes différentes. Ce n'est pas une relation de cause à effet.</dd>
       <dt>Join count local : où sont les noyaux d'enclave ?</dt><dd>Une zone « cœur de regroupement » a un QL au-dessus du seuil choisi et des voisines qui le dépassent aussi, plus souvent que le hasard ne l'expliquerait. Ces zones forment le noyau des enclaves du groupe. « QL élevé, non significatif » : la zone dépasse le seuil, mais isolée ou trop peu entourée. Le résultat dépend du seuil : essayez par exemple 1,2, 1,5 et 2.</dd>
     </dl>
-    <p class="note">Précautions communes. Tests multiples : au seuil α = 0,05, environ une zone sur vingt peut être déclarée significative par hasard ; pour une lecture prudente, passez à α = 0,01 et augmentez les permutations. Petites populations : la part d'un groupe dans une zone de quelques dizaines d'habitants est instable, vérifiez la population avant d'interpréter une valeur extrême. Effets de bord : les zones en limite du territoire ont moins de voisines. Découpage : les résultats dépendent du maillage utilisé (problème des unités spatiales modifiables) ; ils ne se comparent pas directement entre deux découpages différents.</p>
     <p class="note">Références : Massey D. S. et Denton N. A. (1988), The dimensions of residential segregation, <i>Social Forces</i>, 67 (2), 281-315. Feitosa F. F., Câmara G., Monteiro A. M. V., Koschitzki T. et Silva M. P. S. (2007), Global and local spatial indices of urban segregation, <i>International Journal of Geographical Information Science</i>, 21 (3), 299-323. Getis A. et Ord J. K. (1992), The analysis of spatial association by use of distance statistics, <i>Geographical Analysis</i>, 24 (3), 189-206. Anselin L. (2019), A local indicator of multivariate spatial association: extending Geary's c, <i>Geographical Analysis</i>, 51 (2), 133-150. Anselin L. et Li X. (2019), Operational local join count statistics for cluster detection, <i>Journal of Geographical Systems</i>, 21, 189-210. Anselin L., Syabri I. et Smirnov O. (2002), Visualizing multivariate spatial correlation with dynamically linked windows, <i>New Tools for Spatial Data Analysis</i>, CSISS, Santa Barbara. Apparicio P. (2000), Les indices de ségrégation résidentielle : un outil intégré dans un système d'information géographique, <i>Cybergeo</i>, document 134. Reardon S. F. et Firebaugh G. (2002), Measures of multigroup segregation, <i>Sociological Methodology</i>, 32, 33-67.</p>
   </div>
 </dialog>
@@ -687,7 +871,9 @@ const LQ_Q = ['très faible', 'faible', 'neutre', 'élevé', 'très élevé'];
 const LQ_C = ['#2166ac', '#92c5de', '#f2f2f2', '#f4a582', '#b2182b'];
 const LISA = [['HH', 'Haut-Haut', '#d7191c'], ['BH', 'Bas-Haut', '#abd9e9'], ['BB', 'Bas-Bas', '#2c7bb6'], ['HB', 'Haut-Bas', '#fdae61'], ['NS', 'Non significatif', '#e4e6ea']];
 const NODATA = 'url(#hatch)';
-const AVL = {count: ['sur les effectifs', 'Effectif'], part: ['sur les parts', 'Part'], lq: ['sur les QL', 'QL']};
+// indicateurs (revenu, taux…) : une valeur par zone, sans effectif ; seules ces mesures ont un sens
+const INDOK = new Set(['MO', 'LI', 'GI', 'LG']);
+const AVL = {ind: ['sur les valeurs', 'Valeur'], count: ['sur les effectifs', 'Effectif'], part: ['sur les parts', 'Part'], lq: ['sur les QL', 'QL']};
 const GI = [['C99', 'Point chaud (99 %)', '#b2182b'], ['C95', 'Point chaud (95 %)', '#ef8a62'], ['C90', 'Point chaud (90 %)', '#fddbc7'], ['NS', 'Non significatif', '#f0f0f0'], ['F90', 'Point froid (90 %)', '#d1e5f0'], ['F95', 'Point froid (95 %)', '#67a9cf'], ['F99', 'Point froid (99 %)', '#2166ac']];
 const LG = [['HH', 'Haut-Haut', '#d7191c'], ['BB', 'Bas-Bas', '#2c7bb6'], ['AP', 'Autre association positive', '#c2a5cf'], ['NEG', 'Association négative', '#fdae61'], ['NS', 'Non significatif', '#e4e6ea']];
 const JC = [['C', 'Cœur de regroupement significatif', '#d7191c'], ['V', 'QL élevé, non significatif', '#fdd0a2'], ['0', 'QL sous le seuil', '#f2f2f2']];
@@ -916,8 +1102,13 @@ async function readTable(file) {
   let rows;
   if (n.endsWith('.xlsx') || n.endsWith('.xls')) {
     if (typeof XLSX === 'undefined') throw new Error('Lecture Excel indisponible.');
-    const wb = XLSX.read(await file.arrayBuffer());
-    rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {raw: false, defval: null});
+    const wb = XLSX.read(await file.arrayBuffer(), {cellNF: true}), ws = wb.Sheets[wb.SheetNames[0]];
+    // valeurs exactes, pas l'affichage (« 1,255 » pour 1255) ; les dates et les codes affichés avec un zéro restent du texte
+    for (const a in ws) { const c = ws[a]; if (a[0] !== '!' && c.t === 'n' && c.w && (/^0\d+$/.test(c.w) || (c.z && XLSX.SSF.is_date(c.z)))) { c.t = 's'; c.v = c.w; } }
+    // lignes de titre au-dessus du tableau : l'en-tête est la première ligne assez remplie
+    const top = XLSX.utils.sheet_to_json(ws, {header: 1, blankrows: true, defval: null}).slice(0, 30).map(r => r.filter(v => v != null && v !== '').length);
+    const h = Math.max(0, top.findIndex(n => n >= .6 * Math.max(...top)));
+    rows = XLSX.utils.sheet_to_json(ws, {raw: true, defval: null, range: XLSX.utils.decode_range(ws['!ref'] || 'A1').s.r + h});
   } else {
     const buf = await file.arrayBuffer();
     let text = new TextDecoder('utf-8').decode(buf);
@@ -928,11 +1119,12 @@ async function readTable(file) {
   return rows;
 }
 
+const clearAutoSrc = () => { if (S.autoSrc && $('#rSrc').value === S.autoSrc) $('#rSrc').value = ''; S.autoSrc = ''; S.legT = {}; };
 function setData(fc, name, preset, crs = '') {
   S.crs = crs; S.sels = new Set(); S.nogeo = false;
   fc.features = fc.features.filter(f => f.geometry && /Polygon/.test(f.geometry.type));
   if (!fc.features.length) throw new Error('Aucun polygone dans la couche.');
-  fc.features.forEach(f => { f.properties = f.properties || {}; coerce([f.properties]); });
+  fc.features.forEach(f => { f.properties = f.properties || {}; const keep = (preset?.text || []).filter(k => k in f.properties).map(k => [k, f.properties[k]]); coerce([f.properties]); keep.forEach(([k, v]) => f.properties[k] = v); }); clearAutoSrc();
   S.planar = isPlanar(fc);
   if (!S.planar) rewind(fc);
   // emprise, et précision de l'arrondi qui sert à repérer les sommets communs (voisinage, frontières)
@@ -941,14 +1133,14 @@ function setData(fc, name, preset, crs = '') {
   S.bbox = [[x0, y0], [x1, y1]];
   S.qstep = S.planar ? Math.max(.01, Math.max(-x0, x1, -y0, y1) / 2e9) : 1e-7;
   S.big = fc.features.length > 3000;
-  S.fc = fc; S.name = name; S.res = null; S.sel = -1; S.sort = null; S.table = null;
+  S.fc = fc; S.name = name; S.res = null; S.sel = -1; S.sort = null; S.tq = ''; S.table = null;
   const {keys, num} = scanFields(fc.features.map(f => f.properties));
   S.fields = keys; S.num = num;
   const uniq = k => new Set(fc.features.map(f => f.properties[k])).size === fc.features.length;
   S.id = preset?.id || keys.find(k => /code|^id|iris|insee/i.test(k) && uniq(k)) || keys.find(uniq) || keys[0] || '';
   S.lab = preset?.lab ?? (keys.find(k => /nom|lib|name|label/i.test(k)) || '');
   S.groups = preset?.groups || [];
-  S.ref = preset?.ref || 'sum'; S.refField = preset?.refField || '';
+  S.ref = preset?.ref || 'sum'; S.refField = preset?.refField || ''; S.indic = !!preset?.indic;
   S.view = 'outline';
   log(`Couche « ${name} » chargée : ${fc.features.length} entités, ${keys.length} champs, coordonnées ${S.planar ? 'planes (projetées)' : 'géographiques (WGS 84)'}.`);
   buildProjection(true);
@@ -957,42 +1149,6 @@ function setData(fc, name, preset, crs = '') {
   renderPane();
 }
 
-// Jeu de données d'exemple (territoire fictif, données simulées)
-function makeExample() {
-  const R = rng(20240611), W = 26000, H = 18000, pts = [];
-  const inside = (x, y) => { const a = Math.atan2(y - H / 2, x - W / 2); const r = .86 + .07 * Math.sin(3 * a + .7) + .05 * Math.cos(5 * a - .3); return Math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2)) < r; };
-  while (pts.length < 420) { const x = R() * W, y = R() * H; const d = Math.hypot((x - W * .44) / W, (y - H * .52) / H); if (R() < 1.05 - d * 1.5) pts.push([x, y]); }
-  const vor = d3.Delaunay.from(pts).voronoi([0, 0, W, H]);
-  const lon0 = 2.35, lat0 = 46.62, kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110574;
-  const ll = ([x, y]) => [+(lon0 + (x - W / 2) / kx).toFixed(7), +(lat0 + (y - H / 2) / ky).toFixed(7)];
-  const bumps = Array.from({length: 7}, () => [R() * W, R() * H, (R() - .5) * .22, 2500 + R() * 3500]);
-  const bump = (x, y) => sum(bumps.map(([bx, by, a, s]) => a * Math.exp(-((x - bx) ** 2 + (y - by) ** 2) / (2 * s * s))));
-  const keep = pts.map((p, i) => i).filter(i => inside(...pts[i]));
-  const sect = ['Nord', 'Est', 'Sud', 'Ouest', 'Centre', 'Rive gauche', 'Plateau'];
-  const sc = d3.shuffle(keep.slice(), R).slice(0, 7).map(i => pts[i]);
-  const feats = [], cnt = {};
-  keep.forEach(i => {
-    const [x, y] = pts[i];
-    const s = d3.scan(sc, (a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y));
-    const d = Math.hypot((x - W * .42) / W, (y - H * .55) / H) * 2.2;
-    const b = bump(x, y);
-    let pc = Math.min(.7, Math.max(.02, .30 - .26 * d + b + (R() - .5) * .07));
-    let po = Math.min(.7, Math.max(.02, .12 + .30 * d - .8 * b + (R() - .5) * .07));
-    let pe = Math.max(.08, .30 + (R() - .5) * .10);
-    let pi = Math.max(.08, .26 + (R() - .5) * .08);
-    const tot = Math.round(350 + R() * 1700), z = pc + po + pe + pi;
-    cnt[s] = (cnt[s] || 0) + 1;
-    const props = {CODE_ZONE: `Z${String(feats.length + 1).padStart(3, '0')}`, NOM_ZONE: `${sect[s]} ${String(cnt[s]).padStart(2, '0')}`, SECTEUR: sect[s],
-      Cadres: Math.round(tot * pc / z), Prof_interm: Math.round(tot * pi / z), Employes: Math.round(tot * pe / z), Ouvriers: Math.round(tot * po / z)};
-    props.Actifs_total = props.Cadres + props.Prof_interm + props.Employes + props.Ouvriers + Math.round(tot * .06);
-    const ring = vor.cellPolygon(i).map(ll);
-    feats.push({type: 'Feature', properties: props, geometry: {type: 'Polygon', coordinates: [ring]}});
-  });
-  // trois zones non résidentielles (population nulle)
-  [5, 77, 160].forEach(k => { const p = feats[k % feats.length].properties; p.NOM_ZONE = ['Zone portuaire', 'Parc des expositions', 'Zone d\'activités'][[5, 77, 160].indexOf(k)]; p.Cadres = p.Prof_interm = p.Employes = p.Ouvriers = p.Actifs_total = 0; });
-  const fc = {type: 'FeatureCollection', features: feats};
-  return {fc, overlay: meshBy(fc, f => f.properties.SECTEUR)};
-}
 // limites entre zones d'attribut différent (et contour extérieur)
 function meshBy(fc, key) {
   const vk = c => c[0].toFixed(7) + ',' + c[1].toFixed(7), edges = new Map();
@@ -1008,12 +1164,6 @@ function meshBy(fc, key) {
   for (const e of edges.values()) if (e.f.length === 1 || key(fc.features[e.f[0]]) !== key(fc.features[e.f[1]])) lines.push(e.c);
   return {type: 'FeatureCollection', features: [{type: 'Feature', properties: {}, geometry: {type: 'MultiLineString', coordinates: lines}}]};
 }
-function loadExample() {
-  const {fc, overlay} = makeExample();
-  S.overlay = overlay; S.ovName = 'Secteurs (exemple)';
-  setData(fc, 'Territoire fictif (données simulées)', {id: 'CODE_ZONE', lab: 'NOM_ZONE', groups: [{f: 'Cadres', n: 'Cadres'}, {f: 'Employes', n: 'Employés'}, {f: 'Ouvriers', n: 'Ouvriers'}]});
-}
-
 // Calculs : indices de ségrégation
 const ent = q => q <= 0 || q >= 1 ? 0 : -(q * Math.log(q) + (1 - q) * Math.log(1 - q));
 // Σi Σj ti tj |pi − pj|, calculé après tri des p (n log n au lieu de n²)
@@ -1480,7 +1630,7 @@ function readParams() {
 }
 function validate() {
   const P = readParams(), pb = [];
-  if (!S.fc) pb.push('Importez une couche ou joignez un tableau.');
+  if (!S.fc) pb.push('Importez une couche ou un tableau.');
   if (!S.groups.length) pb.push('Choisissez au moins un groupe (section Variables).');
   if (S.groups.length < 2 && [...IND.pairs, ...IND.multi].some(d => S.ind[d[0]])) pb.push('Les indices entre deux groupes et multigroupes demandent au moins deux groupes.');
   if (S.ind.PCC && P.center !== 'sel' && !(P.radius > 0)) pb.push('Le rayon du centre doit être un nombre positif (en km).');
@@ -1493,7 +1643,51 @@ function validate() {
   return pb;
 }
 // tableau sans couche : les indices qui demandent une géométrie sont ignorés le temps du calcul
+// indicateurs : chacun est analysé sur les zones où il a une valeur, avec le voisinage de ces zones
+async function runIndic() {
+  const P = readParams(), t0 = performance.now(), feats = S.fc?.features, stop = m => { log(m, 'warn'); showMsg(m, true); };
+  if (!feats) return stop('Importez une couche.');
+  if (S.nogeo) return stop('Les indicateurs demandent une couche avec des contours : seuls la carte, Moran et les mesures locales leur correspondent.');
+  if (!S.groups.length) return stop('Choisissez au moins un indicateur (section Variables).');
+  if (new Set(S.groups.map(g => g.n)).size < S.groups.length) return stop('Deux indicateurs portent le même nom.');
+  busy(true, 'Préparation des données…', 0); await tick();
+  const num = v => typeof v === 'number' && isFinite(v) ? v : null, warns = [], G = S.groups.filter(g => {
+    const v = feats.map(f => num(f.properties[g.f])).filter(x => x != null), ok = v.length >= 3 && v.some(x => x !== v[0]);
+    if (!ok) warns.push(`${g.n} : ${v.length < 3 ? 'moins de trois zones ont une valeur' : 'toutes les zones ont la même valeur'}, cet indicateur est laissé de côté.`);
+    return ok;
+  });
+  if (!G.length) { busy(false); return stop(warns.join(' ')); }
+  const valid = [], excluded = [];
+  feats.forEach((f, i) => (G.some(g => num(f.properties[g.f]) != null) ? valid : excluded).push(i));
+  const X = G.map(g => valid.map(i => num(feats[i].properties[g.f])));
+  const res = {indic: true, av: 'ind', valid, excluded, groups: G.map(g => ({...g})), X, P, warns, pos: new Int32Array(feats.length).fill(-1), ref: ''};
+  valid.forEach((i, j) => res.pos[i] = j);
+  let prev = null;
+  res.mi = X.map(x => {
+    const idx = []; x.forEach((v, j) => { if (v != null) idx.push(j); });
+    const W = prev && prev.idx.length === idx.length && prev.idx.every((v, k) => v === idx[k]) ? prev.W : buildW(idx.map(j => feats[valid[j]]), P.w, P.k, P.attach);
+    return prev = {idx, W};
+  });
+  res.W = res.mi[0].W; res.ay = X.map((x, m) => res.mi[m].idx.map(j => x[j]));
+  const tell = (txt, f) => { const l = G.map((g, m) => [g.n, f(res.mi[m])]).filter(o => o[1]); if (l.length) warns.push(`${txt} : ${l.map(o => `${o[0]}, ${fint(o[1])}`).join(' ; ')}.`); };
+  tell('Zones sans valeur, hachurées sur la carte', o => feats.length - o.idx.length);
+  tell('Zones sans voisin analysé', o => o.W.islands);
+  // résultats remis à la taille de la couche : classe −1 pour une zone sans valeur
+  const wide = (o, m, keys) => { const r = {sub: o, cls: valid.map(() => -1)}; res.mi[m].idx.forEach((j, k) => r.cls[j] = o.cls[k]); for (const q of keys) { r[q] = valid.map(() => null); res.mi[m].idx.forEach((j, k) => r[q][j] = o[q][k]); } return r; };
+  const each = async (txt, a, b, fn) => { const out = []; for (let m = 0; m < G.length; m++) { const t = f => busy(true, `${txt} : ${G[m].n}`, a + (b - a) * (m + f) / G.length); t(0); await tick(); out.push(await fn(res.ay[m], res.mi[m].W, m, t)); } return out; };
+  if (S.ind.MO) res.moran = await each('I de Moran', .1, .4, (y, W, m, t) => moran(y, W, P.perms, rng(P.seed + m), t));
+  if (S.ind.LI) res.lisa = await each('LISA', .4, .8, async (y, W, m, t) => wide(await lisa(y, W, P.perms, P.alpha, rng(P.seed + 100 + m), t), m, ['Is', 'p']));
+  if (S.ind.GI) res.gi = res.ay.map((y, m) => wide(getisOrd(y, res.mi[m].W), m, ['z', 'p']));
+  if (S.ind.LG) res.lg = await each('Geary local', .8, 1, async (y, W, m, t) => wide(await localGeary(y, W, P.perms, P.alpha, rng(P.seed + 200 + m), t), m, ['c', 'p']));
+  S.res = res; busy(false);
+  log(`Calcul terminé en ${((performance.now() - t0) / 1000).toFixed(2)} s : ${G.length} indicateur(s), ${valid.length} zones avec au moins une valeur.`);
+  warns.forEach(w => log(w, 'warn'));
+  if (S.view === 'outline' || !viewOK(S.view)) S.view = 'ind:0';
+  if (['table', 'log', 'global', 'pairs', 'multi'].includes(S.tab)) S.tab = res.moran || res.lisa ? 'auto' : 'table';
+  syncViews(); recolor(); drawCenter(); renderPane(); syncTabs(); showMsg(warns.join(' '), true);
+}
 async function run() {
+  if (S.indic) return runIndic();
   if (!S.nogeo) return runCore();
   const keep = S.ind, skip = Object.keys(keep).filter(k => keep[k] && GEOK.has(k));
   S.ind = Object.fromEntries(Object.entries(keep).map(([k, v]) => [k, v && !GEOK.has(k)]));
@@ -1598,7 +1792,7 @@ async function runCore() {
     res.lqc = res.lq.map(a => a.map(v => P.breaks.findIndex(b => v <= b)).map(c => c < 0 ? 4 : c));
   }
   if (AUTO) {
-    // variable analysée : effectifs bruts par défaut (Anselin, 1995) ; part et QL donnent les mêmes I, le QL n'étant que la part divisée par une constante
+    // variable analysée : part dans la population par défaut ; part et QL donnent les mêmes I, le QL n'étant que la part divisée par une constante
     res.av = P.av; res.ay = P.av === 'part' ? res.part : P.av === 'lq' ? res.lq : X;
     busy(true, 'Matrice de voisinage…', .2); await tick();
     res.W = buildW(valid.map(i => feats[i]), P.w, P.k, P.attach);
@@ -1682,11 +1876,11 @@ let baseD = null, baseOv = null;
 function redrawShapes() {
   makeDPath();
   const a = zt.invert([0, 0]), b = zt.invert([MW, MH]), fine = zt.k > 1.3;
-  const sel = (g, base) => g.selectAll('path').attr('d', function (d, i) {
-    if (!fine) return base[i];
-    const r = this.getBBox();
-    return r.x + r.width >= a[0] && r.x <= b[0] && r.y + r.height >= a[1] && r.y <= b[1] ? dpath(d) : base[i];
-  });
+  // toutes les mesures d'abord, les écritures ensuite : les alterner refait la mise en page à chaque zone
+  const sel = (g, base) => {
+    const p = g.selectAll('path'), vis = fine ? p.nodes().map(e => { const r = e.getBBox(); return r.x + r.width >= a[0] && r.x <= b[0] && r.y + r.height >= a[1] && r.y <= b[1]; }) : [];
+    p.attr('d', (d, i) => vis[i] ? dpath(d) : base[i]);
+  };
   if (baseD) sel(gz, baseD);
   if (baseOv) sel(go, baseOv);
 }
@@ -1748,9 +1942,10 @@ function views() {
   // [clé, libellé complet, libellé court affiché sous la population choisie]
   if (r) r.groups.forEach((g, m) => {
     const a = (k, l) => v.push([`${k}:${m}`, `${l} (${g.n})`, l]);
+    if (r.indic) a('ind', 'Valeur');
     if (r.lq) a('lq', 'Quotient de localisation');
     if (r.lisa) a('lisa', 'LISA');
-    a('part', 'Part dans la population');
+    if (!r.indic) a('part', 'Part dans la population');
     if (r.zs) a('zs', 'Écart standardisé z');
     if (r.gi) a('gi', 'Getis-Ord Gi*');
     if (r.lg) a('lg', 'Geary local');
@@ -1766,25 +1961,25 @@ function views() {
   if (r?.h2) v.push(['h2', 'Entropie locale H2 (diversité)']);
   if (r?.sh) v.push(['sh', 'Entropie de Shannon locale']);
   if (r?.si) v.push(['si', 'Diversité de Simpson 1 − Σp²']);
-  if (r) v.push(['pop', 'Population de référence']);
+  if (r && !r.indic) v.push(['pop', 'Population de référence']);
   if (r?.area) v.push(['dens', 'Densité de population (hab./km²)']);
   S.num.forEach(f => v.push([`f:${f}`, `Champ : ${f}`]));
   return v;
 }
 const viewOK = v => views().some(o => o[0] === v);
 // population d'une variable : g0, g1… pour un groupe, all pour les variables communes à tous les groupes
-const vgrp = v => { const x = /^(lq|lisa|part|zs|gi|lg|jc|fq|fp|bv):(\d+)/.exec(v); return x ? 'g' + x[2] : 'all'; };
+const vgrp = v => { const x = /^(lq|lisa|part|ind|zs|gi|lg|jc|fq|fp|bv):(\d+)/.exec(v); return x ? 'g' + x[2] : 'all'; };
 function syncViews() {
   const all = views(), r = S.res;
   if (!all.some(o => o[0] === S.view)) S.view = 'outline';
   const g = vgrp(S.view);
-  const gh = [...(r ? r.groups.map((x, m) => [`g${m}`, x.n]) : []), ['all', r ? 'Toutes les populations' : 'Couche']].map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
+  const gh = [...(r ? r.groups.map((x, m) => [`g${m}`, x.n]) : []), ['all', r && !r.indic ? 'Toutes les populations' : 'Couche']].map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
   const html = all.filter(o => vgrp(o[0]) === g).map(([k, l, s]) => `<option value="${esc(k)}">${esc(s || l)}</option>`).join('');
   $('#tGrp').innerHTML = gh; $('#rGrp').innerHTML = gh; $('#tGrp').value = g; $('#rGrp').value = g;
   $('#tGrp').style.display = r ? '' : 'none'; $('#rGrpRow').style.display = r ? '' : 'none';
   $('#tView').innerHTML = html; $('#rView').innerHTML = html;
   $('#tView').value = S.view; $('#rView').value = S.view;
-  const cont = /^(part|pop|h2|dens|f:|sh|si|fd|fq|fp)/.test(S.view);
+  const cont = /^(part|ind|pop|h2|dens|f:|sh|si|fd|fq|fp)/.test(S.view);
   $('#clsRow').style.display = cont ? '' : 'none'; const ordc = cont || /^(lq|zs|gi):/.test(S.view);
   $('#palRow').style.display = ordc ? '' : 'none'; $('#invRow').style.display = ordc ? '' : 'none';
 }
@@ -1996,8 +2191,8 @@ function style() {
   const cat = (PL, cls, title, ltitle, key, ord) => {
     const C = pick(key, PL.map(d => d[2]), ord), cnt = PL.map(() => 0); for (const c of cls) cnt[c]++;
     const legend = PL.map((d, c) => ({c: C[c], ci: c, l: d[1], n: cnt[c]})).filter(d => d.n);
-    if (r.excluded.length) legend.push(nd);
-    return {fill: i => r.pos[i] < 0 ? NODATA : C[cls[r.pos[i]]], legend, title, ltitle, ckey: key, C};
+    if (r.excluded.length || cls.includes(-1)) legend.push(nd);
+    return {fill: i => r.pos[i] < 0 || cls[r.pos[i]] < 0 ? NODATA : C[cls[r.pos[i]]], legend, title, ltitle, ckey: key, C};
   };
   const gn = m => r.groups[m].n;
   if (kind === 'gi') return cat(GI, r.gi[+a].cls, `Points chauds et froids Gi* (${gn(+a)})`, `Gi* (${AVL[r.av][1].toLowerCase()})`, 'gi', i => 6 - i);
@@ -2006,7 +2201,7 @@ function style() {
   if (kind === 'zs') {
     const b = S.zsb, zc = z => z >= b[3] ? 0 : z >= b[2] ? 1 : z > b[1] ? 2 : z > b[0] ? 3 : 4;
     const o = cat(zsPL(), r.zs[+a].map(zc), `Écart standardisé de la part des ${gn(+a).toLowerCase()}`, 'z-score', 'zs', i => 4 - i);
-    return Object.assign(o, {br: b.slice(), colOf: z => o.C[zc(z)]});
+    return Object.assign(o, {meth: 'Seuils fixés', br: b.slice(), colOf: z => o.C[zc(z)]});
   }
   if (kind === 'bv') { const [m, k] = a.split(':').map(Number); return cat(LISA, r.bv[m][k].cls, `Moran bivarié : ${gn(m)} (zone) et ${gn(k)} (voisines)`, `Moran bivarié (α = ${r.P.alpha})`, 'bv'); }
   if (kind === 'lq') {
@@ -2014,14 +2209,16 @@ function style() {
     const LC = pick('lq', LQ_C, i => i), used = new Set(r.lqc[m]), mn = d3.min(lq), mx = d3.max(lq), ed = [-Infinity, ...P, Infinity];
     const legend = LQ_Q.map((q, c) => used.has(c) ? {c: LC[c], ci: c, l: `${fr(Math.max(ed[c], mn), 2)} – ${fr(Math.min(ed[c + 1], mx), 2)}  ${q}`, n: r.lqc[m].filter(x => x === c).length} : null).filter(Boolean).reverse();
     if (r.excluded.length) legend.push(nd);
-    return {ckey: 'lq', fill: i => r.pos[i] < 0 ? NODATA : LC[r.lqc[m][r.pos[i]]], legend, title: `Quotient de localisation (${r.groups[m].n})`, ltitle: 'Quotient de localisation', br: P.slice(), colOf: x => LC[lqIdx(x, P)]};
+    return {ckey: 'lq', fill: i => r.pos[i] < 0 ? NODATA : LC[r.lqc[m][r.pos[i]]], legend, title: `Quotient de localisation (${r.groups[m].n})`, ltitle: 'Quotient de localisation', meth: 'Seuils fixés', br: P.slice(), colOf: x => LC[lqIdx(x, P)]};
   }
   if (kind === 'lisa') {
     const m = +a;
     return cat(LISA, r.lisa[m].cls, `Regroupements LISA (${r.groups[m].n})`, `LISA (α = ${r.P.alpha})`, 'lisa');
   }
   let val, title, pct = false, unit = '';
-  if (kind === 'part') { const m = +a; val = i => r.pos[i] < 0 ? null : r.part[m][r.pos[i]] * 100; title = `Part des ${r.groups[m].n.toLowerCase()} dans la population`; pct = true; }
+  const LT = {part: 'Part dans la population', pop: 'Population de référence', h2: 'Diversité locale H2', sh: 'Entropie de Shannon', si: 'Diversité de Simpson', fd: 'Dissimilarité locale', fq: 'Isolement local', fp: 'Exposition locale', dens: 'Habitants par km²'};
+  if (kind === 'ind') { const x = r.X[+a]; val = i => r.pos[i] < 0 ? null : x[r.pos[i]]; title = r.groups[+a].n; }
+  else if (kind === 'part') { const m = +a; val = i => r.pos[i] < 0 ? null : r.part[m][r.pos[i]] * 100; title = `Part des ${r.groups[m].n.toLowerCase()} dans la population`; pct = true; }
   else if (kind === 'pop') { val = i => r.pos[i] < 0 ? null : r.T[r.pos[i]]; title = `Population de référence (${r.ref})`; }
   else if (kind === 'h2') { val = i => r.pos[i] < 0 ? null : r.h2[r.pos[i]]; title = `Diversité locale H2 (${r.groups.length} groupes)`; }
   else if (['sh', 'si', 'fd', 'fq', 'fp'].includes(kind)) {
@@ -2044,7 +2241,7 @@ function style() {
   const ok = vals.filter(x => x != null), mn = d3.min(ok), mx = d3.max(ok), ed = [mn, ...br, mx];
   const legend = pal.map((c, j) => ({c, ci: j, l: `${fv(ed[j])} – ${fv(ed[j + 1])}`})).reverse();
   if (vals.some(x => x == null)) legend.push(nd);
-  return {ckey: 'cont' + k, fill: i => col(vals[i]), legend, title, ltitle: METH[meth], val: vals, fv, unit, br: br.slice(), colOf: col, manual: meth === 'manual'};
+  return {ckey: 'cont' + k, fill: i => col(vals[i]), legend, title, ltitle: LT[kind] || title, meth: METH[meth], val: vals, fv, unit, br: br.slice(), colOf: col, manual: meth === 'manual'};
 }
 let ST = null;
 // light : pendant le glissement d'un seuil, l'éditeur de seuils n'est pas reconstruit
@@ -2189,8 +2386,16 @@ function drawColBox() {
     });
   });
 }
+// titre de légende saisi : un par carte (mesure et groupes), gardé tant que les données ne changent pas
+const legKey = () => S.view.startsWith('f:') ? S.view : S.view.replace(/:(\d+)(?=:|$)/g, (_, m) => ':' + (S.res?.groups[+m]?.n ?? m));
+function syncLeg() {
+  const el = $('#rLeg'), v = S.legT[legKey()] || '';
+  if (el.value !== v) el.value = v;
+  el.disabled = !ST?.legend.length || !S.fc || S.nogeo; el.placeholder = !el.disabled && ST.ltitle || 'Titre automatique';
+  $('#oMeth').disabled = !$('#oLeg').checked;
+}
 function drawDeco() {
-  deco.html('');
+  deco.html(''); syncLeg();
   if (S.fc && S.nogeo) {
     // tableau sans couche : la carte reste vide
     $('#docTitle').textContent = 'Carte';
@@ -2201,18 +2406,24 @@ function drawDeco() {
   $('#docTitle').textContent = title;
   deco.append('text').attr('x', 52).attr('y', 30).attr('font-size', 16).attr('font-weight', 600).text(title);
   if ($('#oLeg').checked && ST.legend.length) {
-    const L = ST.legend, h = 18, x = 14, y = MH - 22 - L.length * h - 30;
-    const g = deco.append('g').attr('transform', `translate(${x},${y})`);
-    const bg = g.append('rect').attr('x', -8).attr('y', -22).attr('height', L.length * h + 32).attr('rx', 4).attr('fill', 'var(--map)').attr('opacity', .9).attr('stroke', 'var(--line)');
+    const L = ST.legend, h = 18, x = 14, note = $('#oMeth').checked && ST.meth ? `Discrétisation : ${ST.meth[0].toLowerCase()}${ST.meth.slice(1)}` : '', nh = note ? 15 : 0;
+    const y = MH - 22 - L.length * h - 30 - nh, g = deco.append('g').attr('transform', `translate(${x},${y})`);
+    // un titre long passe à la ligne
+    const tt = g.append('text').attr('font-size', 12).attr('font-weight', 600), wide = s => tt.text(s).node().getComputedTextLength(), lines = [''];
+    for (const w of ((S.legT[legKey()] || '').trim() || ST.ltitle || 'Légende').split(/\s+/)) { const k = lines.length - 1, s = lines[k] ? `${lines[k]} ${w}` : w; if (lines[k] && wide(s) > 250) lines.push(w); else lines[k] = s; }
+    tt.remove();
+    const th = (lines.length - 1) * 15, bg = g.append('rect').attr('x', -8).attr('y', -22 - th).attr('height', L.length * h + 32 + th + nh).attr('rx', 4).attr('fill', 'var(--map)').attr('opacity', .9).attr('stroke', 'var(--line)');
     // la largeur du cadre suit le libellé le plus long ; les effectifs sont alignés à droite
-    let lw = g.append('text').attr('font-size', 12).attr('font-weight', 600).attr('y', -6).text(ST.ltitle || 'Légende').node().getComputedTextLength();
+    let lw = 0;
+    lines.forEach((s, k) => { lw = Math.max(lw, g.append('text').attr('font-size', 12).attr('font-weight', 600).attr('y', -6 - th + k * 15).text(s).node().getComputedTextLength()); });
     const cn = [];
     L.forEach((d, j) => {
       g.append('rect').attr('y', j * h + 3).attr('width', 18).attr('height', 12).attr('fill', d.c).attr('stroke', 'var(--zstroke)').attr('stroke-width', .6);
       lw = Math.max(lw, 26 + g.append('text').attr('x', 26).attr('y', j * h + 13).attr('font-size', 11.5).text(d.l).node().getComputedTextLength());
       if (d.n != null) cn.push(g.append('text').attr('y', j * h + 13).attr('font-size', 11).attr('text-anchor', 'end').style('fill', 'var(--mut)').text(d.n));
     });
-    const w = Math.max(210, Math.ceil(lw) + (cn.length ? 52 : 16));
+    const nw = note ? g.append('text').attr('y', L.length * h + 17).attr('font-size', 10).style('fill', 'var(--mut)').text(note).node().getComputedTextLength() : 0;
+    const w = Math.max(210, Math.ceil(lw) + (cn.length ? 52 : 16), Math.ceil(nw) + 16);
     bg.attr('width', w);
     cn.forEach(t => t.attr('x', w - 16));
   }
@@ -2246,6 +2457,7 @@ gz.on('mousemove', e => {
   let line = '';
   const [kind, a] = S.view.split(/:(.*)/);
   if (kind === 'lq' && j >= 0) line = `QL = ${fr(r.lq[+a][j], 3)}, part ${fr(r.part[+a][j] * 100, 1)} %`;
+  else if (j >= 0 && r.indic && kind !== 'ind' && r[kind]?.[+a]?.cls[j] < 0) line = 'Pas de valeur';
   else if (kind === 'lisa' && j >= 0) line = `${LISA[r.lisa[+a].cls[j]][1]}, p = ${fr(r.lisa[+a].p[j], 3)}`;
   else if (kind === 'gi' && j >= 0) line = `${GI[r.gi[+a].cls[j]][1]}, Gi* = ${fr(r.gi[+a].z[j], 2)}, p = ${fr(r.gi[+a].p[j], 3)}`;
   else if (kind === 'lg' && j >= 0) line = `${LG[r.lg[+a].cls[j]][1]}, c = ${fr(r.lg[+a].c[j], 3)}, p = ${fr(r.lg[+a].p[j], 3)}`;
@@ -2282,7 +2494,7 @@ function select(i, pan, add) {
   }
   if (pan && S.sel >= 0 && !S.nogeo) {
     const [[x0, y0], [x1, y1]] = path.bounds(S.fc.features[i]);
-    const k = Math.min(8, .35 / Math.max((x1 - x0) / MW, (y1 - y0) / MH));
+    const k = Math.min(S.big ? 40 : 8, .35 / Math.max((x1 - x0) / MW, (y1 - y0) / MH));
     svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity.translate(MW / 2, MH / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2));
   }
 }
@@ -2299,9 +2511,10 @@ function renderPane() {
   const p = $('#pane'), r = S.res;
   syncTabs();
   if (S.tab === 'log') { p.innerHTML = `<div class="log">${S.logs.slice().reverse().map(l => `<div><time>${esc(l.t)}</time><span class="${l.kind}">${esc(l.msg)}</span></div>`).join('') || emptyMsg('Aucune opération.')}</div>`; return; }
-  if (!S.fc) { p.innerHTML = emptyMsg('Importez une couche, chargez l\'exemple, ou joignez un tableau CSV ou Excel : sans couche, seuls les indices non spatiaux sont calculés.'); return; }
+  if (!S.fc) { p.innerHTML = emptyMsg('Importez une couche (shapefile ou GeoJSON) ou un tableau (CSV ou Excel) depuis le menu Fichier. Avec un tableau seul, seuls les indices non spatiaux sont calculés.'); return; }
   if (S.tab === 'table') return renderTable();
   if (!r) { p.innerHTML = emptyMsg('Lancez le calcul (bouton « Calculer ») pour afficher les résultats.'); return; }
+  if (r.indic && ['global', 'pairs', 'multi'].includes(S.tab)) { p.innerHTML = emptyMsg('Ces indices comparent des effectifs. Un indicateur (niveau de vie, taux…) n\'en est pas un : utilisez sa carte, le I de Moran et le LISA, dans l\'onglet Autocorrélation spatiale.'); return; }
   if (S.tab === 'global') {
     if (!r.single) { p.innerHTML = emptyMsg('Aucun indice unigroupe sélectionné.'); return; }
     const ng = r.groups.length + 1;
@@ -2365,10 +2578,10 @@ function renderPane() {
   }
   if (S.tab === 'auto') {
     if (!r.moran && !r.lisa) { p.innerHTML = emptyMsg('Ni Moran ni LISA sélectionnés.'); return; }
-    const m = Math.max(0, r.groups.findIndex((g, k) => S.view === `lq:${k}` || S.view === `lisa:${k}`));
-    const W = r.W, wt = `${({queen: 'Contiguïté reine', rook: 'Contiguïté tour', knn: `${W.k} plus proches voisins`})[W.type]}, ${W.mean.toFixed(2)} voisins en moyenne, ${W.islands} île(s), ${r.P.perms} permutations, α = ${r.P.alpha}`;
+    const m = Math.max(0, r.groups.findIndex((g, k) => S.view === `lq:${k}` || S.view === `lisa:${k}` || S.view === `ind:${k}`));
+    const W = r.W, wt = `${({queen: 'Contiguïté reine', rook: 'Contiguïté tour', knn: `${W.k} plus proches voisins`})[W.type]}, ${[...new Set((r.mi || [r]).map(o => o.W.mean.toFixed(2)))].join(' ou ')} voisins en moyenne${r.mi && new Set(r.mi.map(o => o.W)).size > 1 ? ' (selon l\'indicateur)' : ''}, ${[...new Set((r.mi || [r]).map(o => o.W.islands))].join(' ou ')} île(s), ${r.P.perms} permutations, α = ${r.P.alpha}`;
     const mo = r.moran ? `<table><thead><tr><th class="l">Statistique</th>${r.groups.map(g => `<th>${esc(g.n)}</th>`).join('')}</tr></thead><tbody>
-      <tr><td>I de Moran</td>${r.moran.map(o => `<td><b>${fr(o.I, 4)}</b></td>`).join('')}</tr>
+      ${r.mi ? `<tr><td>Zones analysées</td>${r.mi.map(o => `<td>${fint(o.idx.length)}</td>`).join('')}</tr>` : ''}<tr><td>I de Moran</td>${r.moran.map(o => `<td><b>${fr(o.I, 4)}</b></td>`).join('')}</tr>
       <tr><td>E[I] sous H0</td>${r.moran.map(o => `<td>${fr(o.EI, 4)}</td>`).join('')}</tr>
       <tr><td>z (permutations)</td>${r.moran.map(o => `<td>${fr(o.z, 2)}</td>`).join('')}</tr>
       <tr><td>Pseudo p-value</td>${r.moran.map(o => `<td style="color:${o.p < r.P.alpha ? 'var(--acc)' : 'inherit'};font-weight:${o.p < r.P.alpha ? 600 : 400}">${fr(o.p, 3)}</td>`).join('')}</tr>
@@ -2385,12 +2598,12 @@ function renderPane() {
 function scatterData(m) {
   const y = S.res.ay[m], n = y.length, mean = sum(y) / n, sd = Math.sqrt(sum(y.map(v => (v - mean) ** 2)) / n);
   const z = y.map(v => (v - mean) / sd);
-  return {z, l: lag(S.res.W, z)};
+  return {z, l: lag(S.res.mi ? S.res.mi[m].W : S.res.W, z)};
 }
 function drawScatter(m) {
   const r = S.res, el = $('#scat'); if (!el) return;
   el.dataset.m = m;
-  const L = r.lisa?.[m], {z, l} = scatterData(m);
+  const L = r.mi ? r.lisa?.[m].sub : r.lisa?.[m], {z, l} = scatterData(m);
   const w = el.clientWidth || 420, h = 300, pd = {l: 46, r: 14, t: 10, b: 36};
   const ext = Math.max(d3.max(z.map(Math.abs)), d3.max(l.map(Math.abs))) * 1.08;
   const X = d3.scaleLinear([-ext, ext], [pd.l, w - pd.r]), Y = d3.scaleLinear([-ext, ext], [h - pd.b, pd.t]);
@@ -2403,7 +2616,7 @@ function drawScatter(m) {
   [['HH', 1, 1], ['BH', -1, 1], ['BB', -1, -1], ['HB', 1, -1]].forEach(([t, sx, sy]) => s.append('text').attr('x', X(sx * ext * .92)).attr('y', Y(sy * ext * .88)).attr('text-anchor', sx > 0 ? 'end' : 'start').attr('font-size', 11).style('fill', 'var(--mut)').text(t));
   s.append('g').selectAll('circle').data(z).join('circle').attr('cx', d => X(d)).attr('cy', (d, i) => Y(l[i])).attr('r', 3.2)
     .attr('fill', (d, i) => L ? LISA[L.cls[i]][2] : 'var(--acc)').attr('stroke', 'rgba(0,0,0,.35)').attr('stroke-width', .5)
-    .style('cursor', 'pointer').on('click', (e, d) => { const i = r.valid[z.indexOf(d)]; select(i, true); });
+    .style('cursor', 'pointer').on('click', (e, d) => { const k = z.indexOf(d), i = r.valid[r.mi ? r.mi[m].idx[k] : k]; select(i, true); });
   const sl = d3.sum(z.map((v, i) => v * l[i])) / d3.sum(z.map(v => v * v));
   s.append('line').attr('x1', X(-ext)).attr('y1', Y(-ext * sl)).attr('x2', X(ext)).attr('y2', Y(ext * sl)).style('stroke', 'var(--red)').attr('stroke-width', 1.5);
   s.append('text').attr('x', (pd.l + w - pd.r) / 2).attr('y', h - 4).attr('text-anchor', 'middle').attr('font-size', 11.5).style('fill', 'var(--mut)').text(`${AVL[r.av][1]} centré-réduit`);
@@ -2416,7 +2629,7 @@ function exportScatter(kind) {
   const m = +el.dataset.m, g = S.res.groups[m].n, [, , w, h] = el.getAttribute('viewBox').split(' ').map(Number), top = 30;
   const cs = getComputedStyle(document.documentElement);
   let inner = el.innerHTML.replace(/var\(--([a-z0-9]+)\)/g, (_, v) => cs.getPropertyValue('--' + v).trim() || '#000');
-  const s = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h + top}" viewBox="0 0 ${w} ${h + top}"><style>text{font-family:Inter,Arial,sans-serif}</style><rect width="100%" height="100%" fill="#fff"/><text x="${w / 2}" y="20" text-anchor="middle" font-size="14" font-weight="600" fill="${cs.getPropertyValue('--ink').trim() || '#000'}">Diagramme de Moran : ${esc(g)}</text><g transform="translate(0,${top})">${inner}</g></svg>`;
+  const s = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h + top}" viewBox="0 0 ${w} ${h + top}"><style>text{font-family:"Segoe UI",Inter,Arial,sans-serif}</style><rect width="100%" height="100%" fill="#fff"/><text x="${w / 2}" y="20" text-anchor="middle" font-size="14" font-weight="600" fill="${cs.getPropertyValue('--ink').trim() || '#000'}">Diagramme de Moran : ${esc(g)}</text><g transform="translate(0,${top})">${inner}</g></svg>`;
   const base = 'cgreg_moran_' + g.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_');
   if (kind === 'svg') return save(base + '.svg', s);
   const img = new Image(), url = URL.createObjectURL(new Blob([s], {type: 'image/svg+xml'}));
@@ -2428,8 +2641,8 @@ function tableModel() {
   if (S.id) cols.push({k: S.id, l: S.id, t: 's', v: i => feats[i].properties[S.id]});
   if (S.lab && S.lab !== S.id) cols.push({k: S.lab, l: S.lab, t: 's', v: i => feats[i].properties[S.lab]});
   if (r) {
-    r.groups.forEach((g, m) => cols.push({l: g.n, v: i => r.pos[i] < 0 ? feats[i].properties[g.f] : r.X[m][r.pos[i]], f: fint}));
-    cols.push({l: 'Pop. réf.', v: i => r.pos[i] < 0 ? null : r.T[r.pos[i]], f: fint});
+    r.groups.forEach((g, m) => cols.push({l: g.n, v: i => r.pos[i] < 0 ? feats[i].properties[g.f] : r.X[m][r.pos[i]], f: r.indic ? v => Number.isInteger(v) ? fint(v) : fr(v, Math.abs(v) < 1 ? 3 : 2) : fint}));
+    if (!r.indic) cols.push({l: 'Pop. réf.', v: i => r.pos[i] < 0 ? null : r.T[r.pos[i]], f: fint});
     if (r.area) cols.push({l: 'Superficie (km²)', v: i => r.pos[i] < 0 ? null : r.area[r.pos[i]], f: v => fr(v, 3)});
     if (r.dc) cols.push({l: 'Distance au centre (km)', v: i => r.pos[i] < 0 ? null : r.dc[r.pos[i]], f: v => fr(v, 2)});
     if (r.h2) cols.push({l: 'Entropie H2', v: i => r.pos[i] < 0 ? null : r.h2[r.pos[i]], f: v => fr(v, 3)});
@@ -2438,12 +2651,12 @@ function tableModel() {
     const zv = arr => i => r.pos[i] < 0 ? null : arr[r.pos[i]];
     if (r.fei?.d && r.feiK.FD) cols.push({l: 'Dissimilarité locale', v: zv(r.fei.d), f: sig});
     r.groups.forEach((g, m) => {
-      cols.push({l: `Part ${g.n}`, v: i => r.pos[i] < 0 ? null : r.part[m][r.pos[i]] * 100, f: v => fr(v, 1) + ' %'});
+      if (!r.indic) cols.push({l: `Part ${g.n}`, v: i => r.pos[i] < 0 ? null : r.part[m][r.pos[i]] * 100, f: v => fr(v, 1) + ' %'});
       if (r.lq) cols.push({l: `QL ${g.n}`, v: i => r.pos[i] < 0 ? null : r.lq[m][r.pos[i]], f: v => fr(v, 3)});
-      if (r.lisa) { cols.push({l: `LISA ${g.n}`, t: 's', v: i => r.pos[i] < 0 ? null : LISA[r.lisa[m].cls[r.pos[i]]][1]}); cols.push({l: `p ${g.n}`, v: i => r.pos[i] < 0 ? null : r.lisa[m].p[r.pos[i]], f: v => fr(v, 3)}); }
+      if (r.lisa) { cols.push({l: `LISA ${g.n}`, t: 's', v: i => r.pos[i] < 0 ? null : LISA[r.lisa[m].cls[r.pos[i]]]?.[1] ?? null}); cols.push({l: `p ${g.n}`, v: i => r.pos[i] < 0 ? null : r.lisa[m].p[r.pos[i]], f: v => fr(v, 3)}); }
       if (r.zs) cols.push({l: `z ${g.n}`, v: zv(r.zs[m]), f: v => fr(v, 2)});
-      if (r.gi) { cols.push({l: `Gi* ${g.n}`, v: zv(r.gi[m].z), f: v => fr(v, 2)}); cols.push({l: `Classe Gi* ${g.n}`, t: 's', v: i => r.pos[i] < 0 ? null : GI[r.gi[m].cls[r.pos[i]]][1]}); }
-      if (r.lg) { cols.push({l: `Geary local ${g.n}`, t: 's', v: i => r.pos[i] < 0 ? null : LG[r.lg[m].cls[r.pos[i]]][1]}); cols.push({l: `p Geary ${g.n}`, v: zv(r.lg[m].p), f: v => fr(v, 3)}); }
+      if (r.gi) { cols.push({l: `Gi* ${g.n}`, v: zv(r.gi[m].z), f: v => fr(v, 2)}); cols.push({l: `Classe Gi* ${g.n}`, t: 's', v: i => r.pos[i] < 0 ? null : GI[r.gi[m].cls[r.pos[i]]]?.[1] ?? null}); }
+      if (r.lg) { cols.push({l: `Geary local ${g.n}`, t: 's', v: i => r.pos[i] < 0 ? null : LG[r.lg[m].cls[r.pos[i]]]?.[1] ?? null}); cols.push({l: `p Geary ${g.n}`, v: zv(r.lg[m].p), f: v => fr(v, 3)}); }
       if (r.jc) { cols.push({l: `Join count ${g.n}`, t: 's', v: i => r.pos[i] < 0 ? null : JC[r.jc[m].cls[r.pos[i]]][1]}); cols.push({l: `p join count ${g.n}`, v: zv(r.jc[m].p), f: v => fr(v, 3)}); }
       if (r.fei && r.feiK.FQ) cols.push({l: `Isolement local ${g.n}`, v: zv(r.fei.p[m][m]), f: sig});
     });
@@ -2457,14 +2670,38 @@ function tableModel() {
   }
   return cols;
 }
+// recherche dans la table : code, nom et champs de texte (commune d'un Iris…), sans accents ni tirets
+const plain = s => norm(s).replace(/[-'’]/g, ' ').trim();
+let tKey = null, tTxt = [], tTimer = 0;
+function tableFind(q) {
+  if (tKey !== S.fc) {
+    const ks = [...new Set([S.id, S.lab, ...S.fields.filter(k => !S.num.includes(k))].filter(Boolean))];
+    tTxt = S.fc.features.map(f => ks.map(k => plain(f.properties[k] ?? '')).join('\n')); tKey = S.fc;
+  }
+  const w = plain(q).split(/\s+/).filter(Boolean);
+  return i => w.every(x => tTxt[i].includes(x));
+}
 function renderTable() {
-  const feats = S.fc.features, cols = tableModel();
+  const feats = S.fc.features, cols = tableModel(), q = plain(S.tq || '');
   let idx = feats.map((f, i) => i);
+  if (q) {
+    idx = idx.filter(tableFind(q));
+    // les noms qui commencent par le texte cherché d'abord
+    if (S.lab && !S.sort) { const st = i => plain(feats[i].properties[S.lab] ?? '').startsWith(q) ? 0 : 1; idx.sort((a, b) => st(a) - st(b) || a - b); }
+  }
+  if (!$('#tQ')) {
+    $('#pane').innerHTML = `<div class="twrap"><div class="tfind"><div><input type="search" id="tQ" placeholder="Rechercher une zone (nom ou code)…" aria-label="Rechercher une zone dans la table" autocomplete="off"><span id="tN" role="status"></span></div></div><div id="tBody"></div></div>`;
+    $('#tQ').oninput = e => { S.tq = e.target.value; clearTimeout(tTimer); tTimer = setTimeout(() => { if ($('#tQ')) { renderTable(); $('#pane').scrollTop = 0; } }, 150); };
+    // Entrée : va à la première zone trouvée
+    $('#tQ').onkeydown = e => { if (e.key !== 'Enter' || e.ctrlKey || !S.tq?.trim()) return; clearTimeout(tTimer); renderTable(); const tr = $('#pane tbody tr[data-i]'); if (tr) select(+tr.dataset.i, true); };
+  }
+  if ($('#tQ').value !== (S.tq || '')) $('#tQ').value = S.tq || '';
+  $('#tN').textContent = !q ? '' : idx.length ? `${fint(idx.length)} zone${idx.length > 1 ? 's' : ''}` : 'Aucune zone trouvée';
   if (S.sort) { const c = cols[S.sort.c]; if (c) idx.sort((a, b) => { const x = c.v(a), y = c.v(b); if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * S.sort.d; }); }
   const r = S.res, LIM = 2000, total = idx.length;
   // grande couche : la table n'affiche que les premières lignes, les zones sélectionnées en tête
-  if (total > LIM) idx = [...[...S.sels].filter(i => i < feats.length), ...idx.filter(i => !S.sels.has(i))].slice(0, LIM);
-  $('#pane').innerHTML = (total > LIM ? `<p class="note" style="margin:6px 8px">${fint(LIM)} lignes affichées sur ${fint(total)}. Triez une colonne pour voir d'autres zones, ou exportez la table en CSV.</p>` : '') + `<table><thead><tr>${cols.map((c, j) => `<th class="s ${c.t === 's' ? 'l' : ''}" data-c="${j}">${esc(c.l)}${S.sort?.c === j ? (S.sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${idx.map(i => `<tr data-i="${i}" class="${S.sels.has(i) ? 'sel' : ''}">${cols.map(c => { const v = c.v(i); const s = v == null || v === '' ? '–' : c.f ? c.f(v) : v; const lis = r?.lisa && c.l.startsWith('LISA ') && v ? LISA.find(d => d[1] === v) : null; return `<td class="${c.t === 's' ? 'l' : ''} ${r && r.pos[i] < 0 && c.t !== 's' ? 'k' : ''}">${lis ? `<span class="sw" style="background:${lis[2]}"></span>` : ''}${esc(s)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+  if (total > LIM) idx = q ? idx.slice(0, LIM) : [...[...S.sels].filter(i => i < feats.length), ...idx.filter(i => !S.sels.has(i))].slice(0, LIM);
+  $('#tBody').innerHTML = (total > LIM ? `<p class="note" style="margin:6px 8px">${fint(LIM)} lignes affichées sur ${fint(total)}. Cherchez une zone par son nom, triez une colonne ou exportez la table en CSV.</p>` : '') + `<table><thead><tr>${cols.map((c, j) => `<th class="s ${c.t === 's' ? 'l' : ''}" data-c="${j}">${esc(c.l)}${S.sort?.c === j ? (S.sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${idx.map(i => `<tr data-i="${i}" class="${S.sels.has(i) ? 'sel' : ''}">${cols.map(c => { const v = c.v(i); const s = v == null || v === '' ? '–' : c.f ? c.f(v) : v; const lis = r?.lisa && c.l.startsWith('LISA ') && v ? LISA.find(d => d[1] === v) : null; return `<td class="${c.t === 's' ? 'l' : ''} ${r && r.pos[i] < 0 && c.t !== 's' ? 'k' : ''}">${lis ? `<span class="sw" style="background:${lis[2]}"></span>` : ''}${esc(s)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
   $$('#pane th.s').forEach(th => th.onclick = () => { const c = +th.dataset.c; S.sort = S.sort?.c === c ? {c, d: -S.sort.d} : {c, d: 1}; renderTable(); });
   $$('#pane tbody tr').forEach(tr => tr.onclick = e => select(+tr.dataset.i, true, e.ctrlKey || e.metaKey || e.shiftKey));
 }
@@ -2516,8 +2753,11 @@ function readGroups() {
 }
 function syncInd() {
   // tableau sans couche : indices spatiaux grisés
-  const off = k => S.nogeo && GEOK.has(k);
-  const box = l => l.map(([k, t]) => `<label class="chk"${off(k) ? ' style="color:var(--mut)" title="Couche nécessaire : cet indice utilise la géométrie des zones"' : ''}><input type="checkbox" data-ind="${k}" ${S.ind[k] ? 'checked' : ''} ${off(k) ? 'disabled' : ''}>${t}${off(k) ? ' <small>(couche nécessaire)</small>' : ''}</label>`).join('');
+  // indicateurs : seules la carte et l'autocorrélation ont un sens
+  const no = k => S.indic && !INDOK.has(k), off = k => S.nogeo && GEOK.has(k) || no(k), why = k => no(k) ? 'Cet indice compare des effectifs, pas des indicateurs' : 'Couche nécessaire : cet indice utilise la géométrie des zones';
+  $('#cIndic').checked = !!S.indic; $('#grpT').textContent = S.indic ? 'Indicateurs' : 'Groupes comparés';
+  $('#pAv').disabled = $('#rSum').disabled = $('#rFld').disabled = !!S.indic; $('#cRef').disabled = S.indic || S.ref !== 'field';
+  const box = l => l.map(([k, t]) => `<label class="chk"${off(k) ? ` style="color:var(--mut)" title="${why(k)}"` : ''}><input type="checkbox" data-ind="${k}" ${S.ind[k] && !no(k) ? 'checked' : ''} ${off(k) ? 'disabled' : ''}>${t}${off(k) && !no(k) ? ' <small>(couche nécessaire)</small>' : ''}</label>`).join('');
   const head = (t, s) => `<div class="grpH">${t}</div><div class="sub">${s}</div>`;
   $('#indBox').innerHTML = head('Indices unigroupes', 'Chaque groupe face à l\'ensemble de la population')
     + DIMS.map(([d, dl]) => `<div class="fam">${dl}</div>` + box(IND[d])).join('')
@@ -2527,7 +2767,7 @@ function syncInd() {
     + head('Mesures locales', 'Une valeur par zone, cartographiable') + `<div class="fam">Composition locale</div>` + box(IND.comp)
     + `<div class="fam">Ségrégation locale (Feitosa et al., 2007)</div>` + box(IND.fei)
     + `<div class="fam">Association spatiale locale</div>` + box(IND.asl);
-  const cnt = () => $('#stInd').textContent = `${Object.values(S.ind).filter(Boolean).length} sur ${Object.keys(S.ind).length}`;
+  const cnt = () => $('#stInd').textContent = (l => `${l.filter(k => S.ind[k]).length} sur ${l.length}`)(Object.keys(S.ind).filter(k => !no(k)));
   $$('#indBox input').forEach(c => c.onchange = () => { S.ind[c.dataset.ind] = c.checked; cnt(); });
   cnt();
 }
@@ -2559,7 +2799,7 @@ function svgString() {
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); clone.setAttribute('width', MW); clone.setAttribute('height', MH);
   let s = new XMLSerializer().serializeToString(clone);
   s = s.replace(/var\(--([a-z0-9]+)\)/g, (_, v) => cs.getPropertyValue('--' + v).trim() || '#000');
-  const css = `.z{stroke:${cs.getPropertyValue('--zstroke')};stroke-width:${$('#wZone').value}}.ov{fill:none;stroke:#14171c;stroke-width:${$('#wOv').value}}.selp{fill:none;stroke:#e8b100;stroke-width:3}text{font-family:Inter,Arial,sans-serif;fill:${cs.getPropertyValue('--ink')}}`;
+  const css = `.z{stroke:${cs.getPropertyValue('--zstroke')};stroke-width:${$('#wZone').value}}.ov{fill:none;stroke:#14171c;stroke-width:${$('#wOv').value}}.selp{fill:none;stroke:#e8b100;stroke-width:3}text{font-family:"Segoe UI",Inter,Arial,sans-serif;fill:${cs.getPropertyValue('--ink')}}`;
   return s.replace(/<defs>/, `<style>${css}</style><defs>`);
 }
 async function exportAs(kind) {
@@ -2583,8 +2823,8 @@ async function exportAs(kind) {
   if (kind === 'xlsx') {
     if (typeof XLSX === 'undefined') { log('Export Excel indisponible.', 'warn'); return; }
     const r = S.res, wb = XLSX.utils.book_new(), add = (name, aoa) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), name);
-    add('Paramètres', [['Paramètre', 'Valeur'], ['Couche', S.name], ['Zones', S.fc.features.length], ['Groupes', S.groups.map(g => `${g.n} (${g.f})`).join(', ')], ['Population de référence', S.ref === 'field' ? S.refField : 'Somme des groupes'],
-      ...(r ? [['Zones analysées', r.valid.length], ['Zones exclues', r.excluded.length], ['Seuils QL', r.P.breaks.join(' ; ')], ...(ST?.br ? [['Carte affichée', ST.title], ['Discrétisation de la carte', ST.ltitle || ''], ['Seuils de la carte', ST.br.join(' ; ')]] : []), ['Voisinage', r.W ? r.W.type : '–'], ['Permutations', r.P.perms], ['Alpha', r.P.alpha], ['Graine', r.P.seed], ['b (Atkinson)', r.P.b], ...(r.fei ? [['Bande passante du noyau (km)', r.P.bw]] : []), ...(r.jc ? [['Seuil QL du join count', r.P.jc]] : []), ...(r.av ? [['Variable Moran et LISA', ({count: 'Effectif du groupe', part: 'Part du groupe dans la population', lq: 'Quotient de localisation'})[r.av]]] : [])] : []),
+    add('Paramètres', [['Paramètre', 'Valeur'], ['Couche', S.name], ['Zones', S.fc.features.length], ['Groupes', S.groups.map(g => `${g.n} (${g.f})`).join(', ')], ['Population de référence', S.indic ? 'Aucune (indicateurs)' : S.ref === 'field' ? S.refField : 'Somme des groupes'],
+      ...(r ? [['Zones analysées', r.valid.length], ['Zones exclues', r.excluded.length], ['Seuils QL', r.P.breaks.join(' ; ')], ...(ST?.br ? [['Carte affichée', ST.title], ['Discrétisation de la carte', ST.meth || ''], ['Seuils de la carte', ST.br.join(' ; ')]] : []), ['Voisinage', r.W ? r.W.type : '–'], ['Permutations', r.P.perms], ['Alpha', r.P.alpha], ['Graine', r.P.seed], ['b (Atkinson)', r.P.b], ...(r.fei ? [['Bande passante du noyau (km)', r.P.bw]] : []), ...(r.jc ? [['Seuil QL du join count', r.P.jc]] : []), ...(r.av ? [['Variable Moran et LISA', ({ind: 'Valeur de l\'indicateur', count: 'Effectif du groupe', part: 'Part du groupe dans la population', lq: 'Quotient de localisation'})[r.av]]] : [])] : []),
       ...(r?.center ? [['Centre', ({mean: 'Centre moyen des zones', wmean: 'Centre moyen pondéré par la population', maxpop: 'Zone la plus peuplée', sel: 'Zones sélectionnées sur la carte'})[r.center.mode]], r.center.cbd ? ['Zones du centre-ville', r.center.cbd.map(i => S.fc.features[i].properties[S.id]).join(', ')] : ['Rayon du centre-ville (km)', r.center.radius]] : []),
       ...(r?.area ? [['Distances', 'km entre centroïdes, proximité exp(-d)']] : [])]);
     if (r?.single) add('Unigroupes', [['Dimension', 'Indice', ...r.groups.map(g => g.n)], ['', 'P', ...r.single.vals.map(v => v.P)], ...SINGLE.filter(d => r.single.keys.includes(d[0])).map(d => [d[2], d[1], ...r.single.vals.map(v => v[d[0]] ?? null)])]);
@@ -2592,10 +2832,10 @@ async function exportAs(kind) {
     if (r?.multi) add('Multigroupe', [['Indice', 'Valeur'], ...r.multi.map(([k, v]) => [IND.multi.find(d => d[0] === k)[1], v])]);
     if (r?.moran) add('Moran global', [['Statistique', ...r.groups.map(g => g.n)], ['I', ...r.moran.map(o => o.I)], ['E[I]', ...r.moran.map(o => o.EI)], ['z', ...r.moran.map(o => o.z)], ['p', ...r.moran.map(o => o.p)]]);
     if (r?.W && r.ay) {
-      const sd = r.groups.map((g, m) => scatterData(m)), feats = S.fc.features;
+      const sd = r.groups.map((g, m) => { const o = scatterData(m); if (!r.mi) return o; const z = r.valid.map(() => null), l = z.slice(); r.mi[m].idx.forEach((j, k) => { z[j] = o.z[k]; l[j] = o.l[k]; }); return {z, l}; }), feats = S.fc.features;
       add('Diagramme de Moran', [
         [S.id || 'Zone', ...(S.lab && S.lab !== S.id ? [S.lab] : []), ...r.groups.flatMap(g => [`${AVL[r.av][1]} centré-réduit (${g.n})`, `Décalage spatial (${g.n})`, ...(r.lisa ? [`Classe LISA (${g.n})`] : [])])],
-        ...r.valid.map((i, j) => [S.id ? feats[i].properties[S.id] : i, ...(S.lab && S.lab !== S.id ? [feats[i].properties[S.lab]] : []), ...r.groups.flatMap((g, m) => [sd[m].z[j], sd[m].l[j], ...(r.lisa ? [LISA[r.lisa[m].cls[j]][1]] : [])])])
+        ...r.valid.map((i, j) => [S.id ? feats[i].properties[S.id] : i, ...(S.lab && S.lab !== S.id ? [feats[i].properties[S.lab]] : []), ...r.groups.flatMap((g, m) => [sd[m].z[j], sd[m].l[j], ...(r.lisa ? [LISA[r.lisa[m].cls[j]]?.[1] ?? null] : [])])])
       ]);
     }
     if (r?.fei) {
@@ -2625,10 +2865,8 @@ async function openGeo(files) {
   }
   catch (e) { busy(false); log(`Import impossible : ${e.message}`, 'warn'); showMsg(`Import impossible : ${e.message}`, true); }
 }
-$('#bOpen').onclick = () => $('#fGeo').click();
 $('#fGeo').onchange = e => { const f = [...e.target.files]; e.target.value = ''; openGeo(f); };
-$('#bEx').onclick = () => { loadExample(); run(); };
-$('#bNew').onclick = () => { S.fc = null; S.res = null; S.nogeo = false; S.bbox = null; S.sels = new Set(); S.sel = -1; S.crs = ''; S.overlay = null; S.fields = []; S.num = []; S.groups = []; S.name = ''; S.tabName = ''; ST = null; log('Nouveau projet.'); drawMap(); syncSide(); renderPane(); showMsg(''); };
+$('#bNew').onclick = () => { clearAutoSrc(); S.fc = null; S.res = null; S.nogeo = false; S.bbox = null; S.sels = new Set(); S.sel = -1; S.crs = ''; S.overlay = null; S.fields = []; S.num = []; S.groups = []; S.indic = false; S.name = ''; S.tabName = ''; ST = null; log('Nouveau projet.'); drawMap(); syncSide(); renderPane(); showMsg(''); };
 $('#bRun').onclick = run; $('#bRun2').onclick = run;
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run();
@@ -2642,40 +2880,45 @@ const thick = () => {
 };
 $('#wZone').oninput = thick; $('#wOv').oninput = thick;
 // sans couche chargée, le tableau est ouvert seul ; sinon il est joint à la couche (ou au tableau déjà ouvert)
-$('#bTab').onclick = () => $('#fTab').click();
 // tableau seul : chaque ligne devient une zone sans géométrie, pour les indices non spatiaux
 function setTable(rows, name) {
   if (!rows.length) throw new Error('le tableau est vide.');
   S.fc = {type: 'FeatureCollection', features: rows.map(r => ({type: 'Feature', geometry: null, properties: r}))};
-  S.nogeo = true; S.planar = false; S.bbox = null; S.crs = ''; S.big = false; S.overlay = null; S.ovName = '';
-  S.name = name; S.tabName = ''; S.table = null; S.res = null; S.sel = -1; S.sels = new Set(); S.sort = null; ST = null;
+  clearAutoSrc(); S.nogeo = true; S.planar = false; S.bbox = null; S.crs = ''; S.big = false; S.overlay = null; S.ovName = '';
+  S.name = name; S.tabName = ''; S.table = null; S.res = null; S.sel = -1; S.sels = new Set(); S.sort = null; S.tq = ''; ST = null;
   const {keys, num} = scanFields(rows); S.fields = keys; S.num = num;
   const uniq = k => new Set(rows.map(r => r[k])).size === rows.length;
   S.id = keys.find(k => /code|^id|iris|insee/i.test(k) && uniq(k)) || keys.find(uniq) || keys[0] || '';
   S.lab = keys.find(k => /nom|lib|name|label/i.test(k)) || '';
-  S.groups = []; S.ref = 'sum'; S.refField = ''; S.view = 'outline'; S.tab = 'table';
+  S.groups = []; S.ref = 'sum'; S.refField = ''; S.indic = false; S.view = 'outline'; S.tab = 'table';
   $('#joinBox').innerHTML = '';
   log(`Tableau « ${name} » ouvert sans couche : ${rows.length} zones, ${keys.length} champs. Seuls les indices non spatiaux sont calculables ; importez une couche pour les autres.`);
   drawMap(); syncSide(); renderPane();
   showMsg('Tableau ouvert sans couche : choisissez les groupes, puis calculez. Les indices qui demandent une géométrie sont grisés.', false);
 }
 async function openTab(f) {
-  try { const rows = await readTable(f); if (S.fc) showJoin(rows, f.name); else setTable(rows, f.name); }
+  try { const rows = await readTable(f); if (S.fc) { showJoin(rows, f.name); $('#work').classList.remove('noside'); syncChecks(); $('[data-dock][data-p=pProj]').click(); $('#joinBox').scrollIntoView({block: 'nearest'}); showMsg(`Tableau « ${f.name} » lu : dans la section Données, indiquez les codes à faire correspondre pour le joindre à « ${S.name} », ou ouvrez-le seul.`, false); } else setTable(rows, f.name); }
   catch (err) { log(`Lecture du tableau impossible : ${err.message}`, 'warn'); showMsg(`Lecture du tableau impossible : ${err.message}`, true); }
 }
 $('#fTab').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) openTab(f); };
+// comparaison des codes : le zéro du début, souvent perdu par Excel, ne compte pas
+const codeKey = v => String(v ?? '').trim().toUpperCase().replace(/^0+(?=.)/, '');
 function showJoin(rows, name) {
   {
     const f = {name}; S.table = rows; S.tabName = name;
     const tk = Object.keys(rows[0] || {});
-    $('#joinBox').innerHTML = `<div class="row"><label class="f"><span>${S.nogeo ? 'Code des zones' : 'Code dans la couche'}</span><select id="jG">${opt(S.fields, S.id)}</select></label><label class="f"><span>Code dans le tableau</span><select id="jT">${opt(tk, tk.find(k => /code|id|iris|insee/i.test(k)) || tk[0])}</select></label></div><button class="btn" id="jGo">Joindre ${rows.length} lignes</button>`;
+    $('#joinBox').innerHTML = `<div class="row"><label class="f"><span>${S.nogeo ? 'Code des zones' : 'Code dans la couche'}</span><select id="jG">${opt(S.fields, S.id)}</select></label><label class="f"><span>Code dans le tableau</span><select id="jT">${opt(tk, tk.find(k => /code|id|iris|insee/i.test(k)) || tk[0])}</select></label></div><div class="row"><button class="btn" id="jGo">Joindre ${rows.length} lignes</button><button class="btn" id="jAlone" title="Remplace la couche ouverte par ce tableau, pour les indices non spatiaux">Ouvrir seul</button></div>`;
+    $('#jAlone').onclick = () => { try { setTable(rows, name); } catch (e) { showMsg(e.message, true); } };
     $('#jGo').onclick = () => {
-      const gk = $('#jG').value, tkey = $('#jT').value, map = new Map(rows.map(r => [String(r[tkey]).trim(), r]));
+      const gk = $('#jG').value, tkey = $('#jT').value, map = new Map(), twice = new Set(), seen = new Set();
+      for (const r of rows) { const k = codeKey(r[tkey]); if (!k) continue; if (map.has(k)) twice.add(r[tkey]); map.set(k, r); }
+      if (twice.size) { showMsg(`Jointure impossible : il faut une seule ligne par zone. Ces codes reviennent plusieurs fois : ${few([...twice])}.`, true); return; }
       let n = 0;
-      S.fc.features.forEach(ft => { const r = map.get(String(ft.properties[gk]).trim()); if (!r) return; n++; for (const k in r) if (k !== tkey) ft.properties[S.fields.includes(k) ? k + '_tab' : k] = r[k]; });
+      S.fc.features.forEach(ft => { const ck = codeKey(ft.properties[gk]), r = map.get(ck); if (!r) return; n++; seen.add(ck); for (const k in r) if (k !== tkey) ft.properties[S.fields.includes(k) ? k + '_tab' : k] = r[k]; });
       const {keys, num} = scanFields(S.fc.features.map(f => f.properties)); S.fields = keys; S.num = num; S.res = null;
-      log(`Jointure de « ${f.name} » : ${n} zones sur ${S.fc.features.length} appariées.`, n < S.fc.features.length ? 'warn' : '');
-      $('#joinBox').innerHTML = `<div class="msg ${n < S.fc.features.length ? 'w' : ''}">${n} zones sur ${S.fc.features.length} appariées.</div>`;
+      const lost = [...map].filter(([k]) => !seen.has(k)).map(([, r]) => r[tkey]), more = lost.length ? ` ${fint(lost.length)} ligne${lost.length > 1 ? 's' : ''} du tableau sans zone : ${few(lost)}.` : '';
+      log(`Jointure de « ${f.name} » : ${n} zones sur ${S.fc.features.length} appariées.${more}`, n < S.fc.features.length ? 'warn' : '');
+      $('#joinBox').innerHTML = `<div class="msg ${n < S.fc.features.length ? 'w' : ''}">${n} zones sur ${S.fc.features.length} appariées.${esc(more)}</div>`;
       syncSide(); recolor(); renderPane();
     };
   }
@@ -2692,6 +2935,7 @@ $('#cId').onchange = e => { S.id = e.target.value; syncSide(); renderPane(); };
 $('#cLab').onchange = e => { S.lab = e.target.value; renderPane(); };
 $$('input[name=ref]').forEach(r => r.onchange = () => { S.ref = $('#rFld').checked ? 'field' : 'sum'; $('#cRef').disabled = S.ref !== 'field'; });
 $('#cRef').onchange = e => S.refField = e.target.value;
+$('#cIndic').onchange = e => { S.indic = e.target.checked; syncInd(); };
 $('#pW').onchange = e => $('#pK').disabled = e.target.value !== 'knn';
 const setView = v => { S.view = v; syncViews(); recolor(); if (S.tab === 'auto') renderPane(); };
 $('#tView').onchange = e => setView(e.target.value);
@@ -2720,9 +2964,10 @@ $('#pBreaks').onchange = () => { const b = readParams().breaks; if (b.length ===
 ['#rPal', '#rInv'].forEach(s => $(s).onchange = () => { if (ST?.ckey && S.col) delete S.col[ST.ckey]; recolor(); });
 $('#colReset').onclick = () => { if (ST?.ckey && S.col) delete S.col[ST.ckey]; recolor(); };
 $('#rTitle').oninput = drawDeco;
+$('#rLeg').oninput = e => { S.legT[legKey()] = e.target.value; drawDeco(); };
 $('#rSrc').oninput = drawDeco;
 $('#rAuth').oninput = drawDeco;
-['#oLeg', '#oScale', '#oNorth', '#oSrc'].forEach(s => $(s).onchange = drawDeco);
+['#oLeg', '#oMeth', '#oScale', '#oNorth', '#oSrc'].forEach(s => $(s).onchange = drawDeco);
 $('#tProj').onchange = () => { zt = d3.zoomIdentity; svg.call(zoom.transform, zt); buildProjection(); drawMap(); log(`Projection : ${$('#tProj').selectedOptions[0].text}.`); };
 $$('.tab').forEach(t => t.onclick = () => { S.tab = t.dataset.t; renderPane(); });
 $('#bHelp').onclick = () => $('#dHelp').showModal();
@@ -2741,6 +2986,25 @@ $('#bHelp').onclick = () => $('#dHelp').showModal();
     grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up);
   });
   grip.addEventListener('dblclick', () => { root.style.removeProperty('--sw'); try { localStorage.removeItem('cgreg-sw'); } catch (e) {} done(); });
+}
+{
+  const g = document.createElement('div'), side = $('#side'), A = $('#dockA'), B = $('#dockB');
+  g.id = 'dockGrip'; g.title = 'Tirer pour partager la hauteur ; double-clic : partage d\'origine'; g.tabIndex = 0;
+  g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'horizontal'); g.setAttribute('aria-label', 'Limite entre les deux panneaux');
+  A.after(g);
+  const H = () => A.offsetHeight + B.offsetHeight;
+  // h : hauteur du panneau du haut ; chaque panneau garde au moins 110 pixels
+  const setH = h => { const t = H(), p = Math.round(Math.max(110, Math.min(h, t - 110)) / t * 1000) / 10; if (!(p > 0 && p < 100)) return; side.style.setProperty('--da', p); side.classList.add('split'); g.setAttribute('aria-valuenow', Math.round(p)); try { localStorage.setItem('cgreg-da', p); } catch (e) {} };
+  const reset = () => { side.classList.remove('split'); g.removeAttribute('aria-valuenow'); try { localStorage.removeItem('cgreg-da'); } catch (e) {} };
+  try { const p = +localStorage.getItem('cgreg-da'); if (p > 0 && p < 100) { side.style.setProperty('--da', p); side.classList.add('split'); g.setAttribute('aria-valuenow', Math.round(p)); } } catch (e) {}
+  g.addEventListener('pointerdown', e => {
+    e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add('on');
+    const y0 = e.clientY, h0 = A.offsetHeight, move = ev => { if (ev.clientY !== y0) setH(h0 + ev.clientY - y0); };
+    const up = () => { g.classList.remove('on'); g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  });
+  g.addEventListener('dblclick', reset);
+  g.addEventListener('keydown', e => { if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault(); setH(A.offsetHeight + (e.key === 'ArrowDown' ? 20 : -20)); });
 }
 $$('[data-close]').forEach(b => b.onclick = () => $('#' + b.dataset.close).close());
 
@@ -2762,8 +3026,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') menus.forEac
 /* actions communes (menus, barre d'icônes, panneaux) */
 const showTab = t => { $('#center').classList.remove('nobottom'); S.tab = t; renderPane(); };
 const ACT = {
-  new: () => $('#bNew').click(), open: () => $('#fGeo').click(), example: () => $('#bEx').click(),
-  tab: () => $('#bTab').click(), ov: () => $('#fOv').click(), run,
+  new: () => $('#bNew').click(), ov: () => $('#fOv').click(), run,
   zin: () => svg.transition().duration(250).call(zoom.scaleBy, 1.6),
   zout: () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.6),
   zfit: () => svg.transition().duration(350).call(zoom.transform, d3.zoomIdentity),
@@ -2812,6 +3075,1050 @@ syncChecks();
   mw.addEventListener('dragover', e => { e.preventDefault(); dr.style.display = 'grid'; });
   mw.addEventListener('dragleave', e => { if (!mw.contains(e.relatedTarget)) dr.style.display = 'none'; });
   mw.addEventListener('drop', e => { e.preventDefault(); dr.style.display = 'none'; const fl = [...e.dataTransfer.files]; if (fl.length === 1 && /\.(csv|txt|xlsx|xls)$/i.test(fl[0].name)) openTab(fl[0]); else openGeo(fl); });
+}
+
+/* ---------- Données officielles : Insee (API Melodi), contours Iris (IGN), territoires (geo.api.gouv.fr) ---------- */
+// ds, fix : jeu par Iris (2023) ; com : jeu par commune (2012, 2017, 2023), absent pour certains thèmes
+const LOGT = {TDW: '_T', NOR: '_T', L_STAY: '_T', CARS: '_T', CARPARK: '_T', BUILD_END: '_T', NRG_SRC: '_T', OCS: 'DW_MAIN'}, ACTIF = {SEX: '_T', EDUC: '_T', AGE: 'Y15T64'};
+const STATUT = [['100', 'Propriétaires', 1], ['211', 'Locataires du parc privé (vide)', 1], ['221', 'Locataires HLM (vide)', 1], ['212_222', 'Locataires en meublé', 1], ['300', 'Logés gratuitement', 1]];
+const INSEE = {
+  // ind : une valeur par zone, chargée comme indicateur (carte, Moran, LISA), sans groupes à comparer
+  pop: {l: 'Population', ind: true, ds: 'DS_RP_POPULATION_PRINC_IRIS', dim: 'AGE', fix: {SEX: '_T', HAR: '_T', IMMI: '_T', NATIONALITY_TYPE: '_T'}, com: {ds: 'DS_RP_POPULATION_PRINC', fix: {SEX: '_T'}}, tot: 'Population totale',
+    cat: [['_T', 'Population totale', 1], ['DENS', 'Densité (hab./km²)', 1]]},
+  csp: {l: 'Catégorie socioprofessionnelle', ds: 'DS_RP_POPULATION_COMP_IRIS', dim: 'PCS', fix: {SEX: '_T'}, com: {ds: 'DS_RP_POPULATION_COMP', fix: {SEX: '_T', AGE: 'Y_GE15'}}, tot: 'Population de 15 ans ou plus',
+    cat: [['1', 'Agriculteurs'], ['2', 'Artisans, commerçants, chefs d\'entreprise'], ['3', 'Cadres', 1], ['4', 'Professions intermédiaires', 1], ['5', 'Employés', 1], ['6', 'Ouvriers', 1], ['7', 'Retraités'], ['9', 'Autres inactifs']]},
+  immi: {l: 'Immigrés et non-immigrés', ds: 'DS_RP_POPULATION_PRINC_IRIS', dim: 'IMMI', fix: {SEX: '_T', HAR: '_T', NATIONALITY_TYPE: '_T', AGE: '_T'}, dep: {ds: 'DS_RP_TD_IMMI_AGESEXEMPSTA_PRINC', fix: {SEX: '_T', AGE: '_T', EMPSTA_ENQ: '_T'}}, tot: 'Population totale',
+    cat: [['1', 'Immigrés', 1], ['0', 'Non-immigrés', 1]]},
+  nat: {l: 'Nationalité', ds: 'DS_RP_POPULATION_PRINC_IRIS', dim: 'NATIONALITY_TYPE', fix: {SEX: '_T', HAR: '_T', IMMI: '_T', AGE: '_T'}, dep: {ds: 'DS_RP_TD_NAT_AGESEX_PRINC', fix: {SEX: '_T', AGE: '_T'}}, tot: 'Population totale',
+    cat: [['250', 'Français', 1], ['100', 'Étrangers', 1]]},
+  age: {l: 'Âge', ds: 'DS_RP_POPULATION_PRINC_IRIS', dim: 'AGE', fix: {SEX: '_T', HAR: '_T', IMMI: '_T', NATIONALITY_TYPE: '_T'}, com: {ds: 'DS_RP_POPULATION_PRINC', fix: {SEX: '_T'}}, tot: 'Population totale',
+    cat: [['Y_LT15', 'Moins de 15 ans', 1], ['Y15T24', '15 à 24 ans', 1], ['Y25T39', '25 à 39 ans', 1], ['Y40T54', '40 à 54 ans', 1], ['Y55T64', '55 à 64 ans', 1], ['Y65T79', '65 à 79 ans', 1], ['Y_GE80', '80 ans ou plus', 1]]},
+  dip: {l: 'Diplôme le plus élevé', ds: 'DS_RP_DIPLOMES_PRINC_IRIS', dim: 'EDUC', fix: {SEX: '_T'}, com: {ds: 'DS_RP_DIPLOMES_PRINC', fix: {SEX: '_T', AGE: 'Y_GE15'}}, tot: 'Population non scolarisée de 15 ans ou plus',
+    cat: [['001T100_RP', 'Sans diplôme ou CEP', 1], ['200_RP', 'Brevet des collèges', 1], ['300_RP', 'CAP ou BEP', 1], ['350T351_RP', 'Baccalauréat', 1], ['500_RP', 'Bac + 2', 1], ['600_RP', 'Bac + 3 ou + 4', 1], ['700_RP', 'Bac + 5 ou plus', 1]]},
+  logh: {l: 'Logement : habitants selon le statut d\'occupation', ds: 'DS_RP_LOGEMENT_PRINC_IRIS', dim: 'TSH', fix: {...LOGT, UFS: '_T', RP_MEASURE: 'DWELLINGS_POPSIZE'}, com: {ds: 'DS_RP_LOGEMENT_PRINC', fix: {...LOGT, RP_MEASURE: 'DWELLINGS_POPSIZE'}}, tot: 'Population des résidences principales', cat: STATUT, note: 'Les effectifs sont des habitants.'},
+  logm: {l: 'Logement : ménages selon le statut d\'occupation', ds: 'DS_RP_LOGEMENT_PRINC_IRIS', dim: 'TSH', fix: {...LOGT, UFS: '_T', RP_MEASURE: 'DWELLINGS'}, com: {ds: 'DS_RP_LOGEMENT_PRINC', fix: {...LOGT, RP_MEASURE: 'DWELLINGS'}}, tot: 'Ménages', cat: STATUT, note: 'Les effectifs sont des ménages, pas des habitants.'},
+  fam: {l: 'Familles', ds: 'DS_RP_FAMILLE_COMP_IRIS', dim: 'TFN', fix: {NCH: '_T'}, com: {ds: 'DS_RP_FAMILLE_COMP', fix: {NCH: '_T'}}, tot: 'Familles', note: 'Les effectifs sont des familles, pas des habitants. Les personnes seules n\'en font pas partie.',
+    cat: [['21', 'Couples sans enfant', 1], ['223', 'Familles traditionnelles', 1], ['220', 'Familles recomposées', 1], ['1', 'Familles monoparentales', 1]]},
+  act: {l: 'Emploi et chômage (15 à 64 ans)', ds: 'DS_RP_EMPLOI_LR_PRINC_IRIS', dim: 'EMPSTA_ENQ', fix: ACTIF, com: {ds: 'DS_RP_EMPLOI_LR_PRINC', fix: ACTIF}, tot: 'Population de 15 à 64 ans', note: 'Chômage au sens du recensement : la personne se déclare au chômage.',
+    cat: [['1', 'Actifs en emploi', 1], ['2', 'Chômeurs', 1], ['33', 'Élèves et étudiants'], ['31', 'Retraités et préretraités'], ['35T36', 'Autres inactifs']]}
+};
+const RP_LAST = '2023', RP_COM = ['2023', '2017', '2012'];
+// recensements 2012 et 2017 par Iris : fichiers livrés avec Cgreg (lib/iris-…), dans le découpage de l'époque ; rang des valeurs
+const ANC = {'2012': '2014', '2017': '2019'}; // année du découpage
+const ancVal = {
+  pop: r => ({_T: r[0]}),
+  csp: r => ({_T: r[11], 1: r[12], 2: r[13], 3: r[14], 4: r[15], 5: r[16], 6: r[17], 7: r[18], 9: r[19]}),
+  immi: r => ({_T: r[0], 1: r[10], 0: r[0] == null ? null : Math.max(0, r[0] - r[10])}),
+  nat: r => ({_T: r[0], 250: r[8], 100: r[9]}),
+  age: r => ({_T: r[0], Y_LT15: r[1], Y15T24: r[2], Y25T39: r[3], Y40T54: r[4], Y55T64: r[5], Y65T79: r[6], Y_GE80: r[7]})
+};
+const isAnc = (th, ech, year) => !!(ANC[year] && ancVal[th] && ech !== 'departement' && !(ech === 'commune' && INSEE[th].com));
+const rpYears = (th, ech) => ech === 'departement' ? INSEE[th].com ? RP_COM : [RP_LAST] : ancVal[th] || (ech === 'commune' && INSEE[th].com) ? RP_COM : [RP_LAST];
+// en 2012, l'Insee ne sépare pas les diplômes au-delà de bac + 2
+const rpCats = (th, year) => th === 'dip' && year === '2012' ? [...INSEE.dip.cat.slice(0, 5), ['600T702_RP', 'Bac + 3 ou plus', 1]]
+  // avant 2023, les familles recomposées ne sont pas distinguées
+  : th === 'fam' && year !== RP_LAST ? [INSEE.fam.cat[0], ['22', 'Couples avec enfant(s)', 1], INSEE.fam.cat[3]] : INSEE[th].cat;
+const TERR = {
+  com: {l: 'Commune', geo: 'COM', ph: 'Nom ou code Insee, par exemple Marseille'},
+  epci: {l: 'Intercommunalité (métropole, agglomération…)', geo: 'EPCI', ph: 'Par exemple Aix-Marseille'},
+  uu: {l: 'Unité urbaine 2020 (agglomération bâtie)', geo: 'UU2020', ph: 'Par exemple Lyon'},
+  aav: {l: 'Aire d\'attraction d\'une ville 2020', geo: 'AAV2020', ph: 'Par exemple Toulouse'},
+  dep: {l: 'Département', geo: 'DEP', ph: 'Filtrer la liste', all: true},
+  reg: {l: 'Région', geo: 'REG', ph: 'Filtrer la liste', all: true},
+  fr: {l: 'France métropolitaine', ph: 'Tout le territoire', all: true}
+};
+const METRO = {code: '96 départements', nom: 'France métropolitaine'};
+// France par commune : contours, surfaces et valeurs livrés avec Cgreg (lib/communes-…), l'Insee limitant les demandes
+const COM_FR = ['pop', 'csp'];
+async function comFR(thKey, year) {
+  const D = () => window.CGREG_COM || {}, d = `${thKey}-${year}`;
+  await Promise.all(['contours', d].map(n => D()[n] ? null : addScript(`lib/communes-${n}.js`)));
+  const {k, v} = D()[d], at = new Map(k.map((c, i) => [c, i]));
+  return comShapes().map(z => ({...z, tot: c => v[z.id]?.[at.get(c)] ?? null}));
+}
+const comShapes = () => window.CGREG_COM.contours.map(([id, lab, polys, km2]) => ({id, lab, km2, geometry: {type: 'MultiPolygon', coordinates: polys.map(p => p.map((r, i) => ancRing(r, !i)))}}));
+// communes à arrondissements : les Iris y portent le code de l'arrondissement
+const PLM = {'75056': ['751', 'Paris'], '69123': ['6938', 'Lyon'], '13055': ['132', 'Marseille']};
+const comOf = c => { for (const k in PLM) if (c.startsWith(PLM[k][0])) return k; return c; };
+const depOf = c => c.slice(0, c.startsWith('97') ? 3 : 2);
+const apiCache = new Map();
+async function getJSON(url, who) {
+  if (apiCache.has(url)) return apiCache.get(url);
+  let r, j;
+  const lost = e => new Error(e.name === 'TimeoutError' ? `${who} met trop de temps à répondre. Réessayez dans un moment.` : `${who} est injoignable. Vérifiez la connexion Internet, puis réessayez.`);
+  // ces services laissent parfois une demande sans réponse : deuxième essai après 12 secondes
+  for (const wait of [12000, 45000]) try { r = await fetch(url, {signal: AbortSignal.timeout(wait)}); break; } catch (e) { if (e.name !== 'TimeoutError' || wait === 45000) throw lost(e); }
+  if (r.status === 429) throw new Error(`${who} limite le nombre de demandes par minute. Attendez une minute, puis réessayez.`);
+  if (!r.ok) { const e = new Error(`${who} a répondu par une erreur (${r.status}).`); e.status = r.status; throw e; }
+  try { j = await r.json(); } catch (e) { throw lost(e); }
+  if (apiCache.size > 40) apiCache.delete(apiCache.keys().next().value);
+  apiCache.set(url, j); return j;
+}
+const addScript = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error(`le fichier ${src} est introuvable.`)); }; document.head.append(s); });
+async function wfsIris(filt) {
+  const out = [];
+  for (let start = 0; ; start += 5000) {
+    const q = new URLSearchParams({service: 'WFS', version: '2.0.0', request: 'GetFeature', typenames: 'STATISTICALUNITS.IRIS:contours_iris', outputFormat: 'application/json', srsName: 'EPSG:4326', count: '5000', cql_filter: filt, ...(start ? {startIndex: String(start), sortBy: 'code_iris'} : {})});
+    const f = (await getJSON(`https://data.geopf.fr/wfs/ows?${q}`, 'Le service de l\'IGN')).features;
+    out.push(...f); if (f.length < 5000) return out;
+  }
+}
+// contours des communes demandées (codes à cinq caractères) ; au-delà de 300, par département entier puis tri
+async function fetchContours(codes) {
+  const set = new Set(), like = [];
+  for (const c of codes) PLM[c] ? like.push(PLM[c][0]) : set.add(c);
+  let filts;
+  if (set.size <= 300) filts = [[...like.map(p => `code_insee LIKE '${p}%'`), ...(set.size ? [`code_insee IN (${[...set].map(c => `'${c}'`).join(',')})`] : [])].join(' OR ')];
+  else filts = [...new Set([...codes].map(depOf))].map(d => `code_insee LIKE '${d}%'`);
+  // trois demandes à la fois au plus, pour ménager le service
+  const res = [], todo = filts.map((f, i) => [f, i]);
+  await Promise.all([0, 1, 2].map(async () => { while (todo.length) { const [f, i] = todo.shift(); res[i] = await wfsIris(f); } }));
+  return res.flat().filter(f => set.has(f.properties.code_insee) || like.some(p => f.properties.code_insee.startsWith(p)));
+}
+// les 96 départements de métropole, contours simplifiés de l'IGN
+async function fetchDeps() {
+  const q = new URLSearchParams({service: 'WFS', version: '2.0.0', request: 'GetFeature', typenames: 'ADMINEXPRESS-COG-CARTO-PE.LATEST:departement', outputFormat: 'application/json', srsName: 'EPSG:4326'});
+  return (await getJSON(`https://data.geopf.fr/wfs/ows?${q}`, 'Le service de l\'IGN')).features.filter(f => !f.properties.code_insee.startsWith('97')).sort((a, b) => a.properties.code_insee < b.properties.code_insee ? -1 : 1);
+}
+// une zone par département, valeurs prises telles que l'Insee les donne (aucune somme de communes)
+const depList = (geo, zones) => geo.map(f => { const id = f.properties.code_insee, v = zones.get(id)?.v; return {id, lab: f.properties.nom_officiel, geometry: f.geometry, tot: c => v?.[c] ?? null}; });
+// Map(code Iris ou code commune → {q: grand quartier, v: {modalité: effectif}})
+async function fetchRP(terr, thKey, ech, year) {
+  const th = INSEE[thKey], dep = ech === 'departement', com = ech === 'commune' && th.com, src = dep ? th.com || th.dep : com || th;
+  // hors d'une commune seule, les communes sans Iris complètent la couverture
+  const lev = dep ? ['DEP'] : com ? ['COM'] : terr.type === 'com' ? ['IRIS'] : ['IRIS', 'COM'];
+  const cats = rpCats(thKey, year), zones = new Map(), MAX = 10000;
+  // une demande par niveau : réunis dans la même, l'API met plus de 20 secondes à répondre
+  const level = async l => {
+    const q = new URLSearchParams({...src.fix, GEO: dep ? l : `${TERR[terr.type].geo}-${terr.code}*${l}`});
+    new Set(['_T', ...cats.map(c => c[0])]).forEach(c => { if (c !== 'DENS') q.append(th.dim, c); });
+    q.set('TIME_PERIOD', year); q.set('maxResult', MAX);
+    // l'API ne signale pas qu'une réponse est coupée : une page pleine appelle la suivante
+    for (let p = 1; ; p++) {
+      q.set('page', p);
+      const obs = (await getJSON(`https://api.insee.fr/melodi/data/${src.ds}?${q}`, 'L\'API de l\'Insee')).observations || [];
+      for (const {dimensions: d, measures: m} of obs) {
+        const k = d.GEO.split('-').pop(); if (dep && k.startsWith('97')) continue;
+        if (!zones.has(k)) zones.set(k, {q: /^\d[\dAB]\d{5}$/.test(d.LARGE_DISTRICT || '') ? d.LARGE_DISTRICT : '', v: {}});
+        zones.get(k).v[d[th.dim]] = m.OBS_VALUE_NIVEAU?.value ?? null;
+      }
+      if (obs.length < MAX) return;
+      if (p >= 25) throw new Error('ce territoire est trop grand pour être chargé en une fois.');
+    }
+  };
+  await Promise.all(lev.map(level));
+  return zones;
+}
+// contour codé : écarts successifs, au cent-millième de degré ; anneau extérieur dans le sens horaire
+function ancRing(s, outer) {
+  const o = []; let i = 0, x = 0, y = 0, a = 0;
+  const next = () => { let v = 0, k = 0, c; do { c = s.charCodeAt(i++) - 63; v |= (c & 31) << k; k += 5; } while (c >= 32); return v & 1 ? ~(v >> 1) : v >> 1; };
+  while (i < s.length) { x += next(); y += next(); o.push([x / 1e5, y / 1e5]); }
+  o.push(o[0].slice()); const [ox, oy] = o[0];
+  for (let j = 0; j < o.length - 1; j++) a += (o[j][0] - ox) * (o[j + 1][1] - oy) - (o[j + 1][0] - ox) * (o[j][1] - oy);
+  return (a < 0) === outer ? o : o.reverse();
+}
+// données et contours d'époque d'un territoire actuel ; chaque zone garde sa commune actuelle (c)
+async function fetchAnc(terr, thKey, year) {
+  const coms = terr.type === 'com' ? new Set([terr.code]) : terr.type === 'dep' ? null : new Set([...(await fetchRP(terr, 'immi', 'iris', RP_LAST)).keys()].map(k => comOf(k.slice(0, 5))));
+  const deps = coms ? [...new Set([...coms].map(depOf))] : [terr.code], zones = new Map(), geo = [];
+  // un fichier par premier chiffre du département
+  await Promise.all([...new Set(deps.filter(d => d !== '976' && !window.CGREG_ANC?.[`${year}-${d}`]).map(d => d[0]))].map(n => addScript(`lib/iris-${year}-${n}.js`)));
+  for (const d of deps) {
+    const F = window.CGREG_ANC?.[`${year}-${d}`]; if (!F) continue;
+    for (const [code, cur, typ, nom, com, val, g] of F.z) {
+      const c5 = code.slice(0, 5); if (coms && !coms.has(cur) && !coms.has(comOf(c5))) continue;
+      if (val) zones.set(typ === 'Z' ? c5 : code, {q: typ === 'Z' ? '' : code.slice(0, 7), c: cur, v: ancVal[thKey](val)});
+      if (g) geo.push({properties: {code_iris: code, code_insee: c5, type_iris: typ, nom_iris: nom, nom_commune: com, cur, nomCur: F.c[cur]}, geometry: {type: 'MultiPolygon', coordinates: g.map(p => p.map((s, i) => ancRing(s, !i)))}});
+    }
+  }
+  return {zones, geo};
+}
+// fusion de zones voisines : les arêtes communes s'annulent, les autres sont recousues en anneaux
+function dissolve(geoms) {
+  const key = c => c[0].toFixed(7) + ',' + c[1].toFixed(7), E = new Map();
+  const area = r => { let s = 0; const [ox, oy] = r[0]; for (let j = 0; j < r.length - 1; j++) s += (r[j][0] - ox) * (r[j + 1][1] - oy) - (r[j + 1][0] - ox) * (r[j][1] - oy); return s / 2; };
+  for (const g of geoms) for (const p of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) p.forEach((ring, ri) => {
+    const r = (area(ring) > 0) === (ri === 0) ? ring : ring.slice().reverse();
+    for (let j = 0; j < r.length - 1; j++) {
+      const a = key(r[j]), b = key(r[j + 1]); if (a === b) continue;
+      if (!E.delete(b + '|' + a)) E.set(a + '|' + b, [a, b, r[j]]);
+    }
+  });
+  const next = new Map();
+  for (const e of E.values()) { if (!next.has(e[0])) next.set(e[0], []); next.get(e[0]).push(e); }
+  const rings = [];
+  for (const start of next.keys()) while (next.get(start).length) {
+    // un sommet revu ferme une boucle : elle est détachée, le reste du chemin continue
+    const path = [], at = new Map(); let k = start;
+    for (;;) {
+      if (at.has(k)) { const i = at.get(k), loop = path.splice(i); loop.forEach(e => at.delete(e[0])); rings.push([...loop.map(e => e[2]), loop[0][2]]); if (!path.length) break; }
+      const e = next.get(k)?.pop(); if (!e) break;
+      at.set(k, path.length); path.push(e); k = e[1];
+    }
+  }
+  const inside = ([x, y], r) => { let ins = false; for (let a = 0, b = r.length - 1; a < r.length; b = a++) { const [xa, ya] = r[a], [xb, yb] = r[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) ins = !ins; } return ins; };
+  const polys = [], holes = [];
+  for (const r of rings) { const s = area(r); if (s > 1e-12) polys.push({r, s, h: []}); else if (s < -1e-12) holes.push(r); }
+  polys.sort((a, b) => a.s - b.s);
+  for (const h of holes) polys.find(p => inside([(h[0][0] + h[1][0]) / 2, (h[0][1] + h[1][1]) / 2], p.r))?.h.push(h);
+  // anneaux extérieurs dans le sens horaire, attendu par d3-geo
+  return {type: 'MultiPolygon', coordinates: polys.map(p => [p.r, ...p.h].map(r => r.slice().reverse()))};
+}
+let QNAMES = null;
+async function quartierNames() {
+  // balise script plutôt que fetch : fonctionne aussi quand la page est ouverte par double-clic
+  if (!QNAMES) await addScript('lib/grands-quartiers.js');
+  return QNAMES = window.CGREG_QUARTIERS;
+}
+const ECH = {iris: ['Iris', 'CODE_IRIS', 'NOM_IRIS'], quartier: ['grands quartiers', 'CODE_QUARTIER', 'NOM_QUARTIER'], commune: ['communes', 'CODE_COMMUNE', 'NOM_COMMUNE'], departement: ['départements', 'CODE_DEPARTEMENT', 'NOM_DEPARTEMENT']};
+// types d'Iris : codes et libellés de l'Insee (variable CATIRIS)
+const IRT = {H: ['Habitat', 'Population généralement comprise entre 1 800 et 5 000 habitants'], A: ['Activité', 'Plus de 1 000 salariés, et au moins deux fois plus d\'emplois salariés que d\'habitants'], D: ['Divers', 'Grande zone peu habitée : parc de loisirs, zone portuaire, forêt…'], X: ['Iris de moins de 200 habitants', 'Fichier détail seulement : l\'Insee n\'indique que la commune'], Z: ['Commune non découpée en Iris', 'La commune entière forme une seule zone']};
+// state(échelle) : {off: codes non proposés, txt: explication}
+function typePicker(host, echName, codes, state) {
+  host.innerHTML = `<div class="sub">Type d'Iris</div><div class="ityp">${codes.map(c => `<label class="chk" title="${esc(IRT[c][1])}"><input type="checkbox" value="${c}" checked><b>${c}</b> ${esc(IRT[c][0])}</label>`).join('')}</div><div class="inote"></div>`;
+  const all = [...host.querySelectorAll('input')], ech = () => $(`input[name=${echName}]:checked`).value;
+  return {
+    refresh() { const s = state(ech()); all.forEach(i => i.disabled = s.off.includes(i.value)); host.querySelector('.inote').textContent = s.txt; },
+    // null : aucun tri à faire ; sinon {set, txt}
+    get() {
+      const l = all.filter(i => !i.disabled), on = l.filter(i => i.checked).map(i => i.value);
+      if (l.length && !on.length) throw new Error('cochez au moins un type d\'Iris.');
+      return on.length === l.length ? null : {set: new Set(on), txt: `Iris de type ${on.join(', ')}`};
+    }
+  };
+}
+const noIris = nom => new Error(`aucune donnée par Iris n'est disponible pour ${nom} : il n'y a pas de zones à comparer à l'intérieur de la commune. Choisissez une autre commune ou un territoire plus grand.`);
+// réunit données et contours en zones d'analyse : Iris, grand quartier ou commune.
+// zones : Map(code → {q, v}), modifiée sur place ; empty : garder les contours sans données (hachurés sur la carte)
+// types : types d'Iris gardés (null : tous) ; offs : Iris déjà retirés des données selon leur type
+function assemble(geo, zones, ech, names, empty, types, offs) {
+  const find = f => [f.properties.code_iris, f.properties.code_insee, comOf(f.properties.code_insee)].find(c => zones.has(c));
+  // Iris écartés selon leur type : hachurés à l'échelle des Iris, retirés des regroupements
+  const out = new Set(types ? geo.filter(f => { const k = find(f), t = k?.length === 5 ? 'Z' : f.properties.type_iris; return (!offs || !k) && (offs?.has(f.properties.code_iris) || !!t && !types.has(t)); }) : []);
+  if (!offs) [...out].map(find).forEach(k => zones.delete(k));
+  if (ech !== 'iris') geo = geo.filter(f => !out.has(f));
+  // Iris redécoupés entre les données et les contours : dans chaque commune concernée, les Iris sans
+  // correspondance sont réunis en une seule zone, qui garde toute sa population
+  const seen = new Set(geo.map(find).filter(Boolean)), recut = new Map(), recutN = [];
+  const orphG = d3.group(geo.filter(f => !find(f) && !out.has(f)), f => f.properties.code_insee), orphD = d3.group([...zones].filter(([k]) => k.length === 9 && !seen.has(k)), ([k]) => k.slice(0, 5));
+  for (const [c, l] of orphD) if (orphG.has(c)) {
+    const qs = new Set(l.map(([, z]) => z.q)), v = {};
+    for (const [k, z] of l) { for (const m in z.v) v[m] = z.v[m] == null ? v[m] ?? null : (v[m] || 0) + z.v[m]; zones.delete(k); }
+    zones.set(c + '_R', {q: qs.size === 1 ? l[0][1].q : '', c: l[0][1].c, v});
+    orphG.get(c).forEach(f => recut.set(f, c + '_R')); recutN.push(orphG.get(c)[0].properties.nom_commune);
+  }
+  const keyOf = (k, q, c) => ech === 'commune' ? c || comOf(k.slice(0, 5)) : ech === 'quartier' ? q || comOf(k.slice(0, 5)) : k;
+  const by = new Map(), used = new Set(); let miss = 0;
+  for (const f of geo) {
+    const c = f.properties.code_iris, k = recut.get(f) || find(f);
+    if (!k && !empty && !out.has(f)) { miss++; continue; }
+    const id = k ? keyOf(k, zones.get(k).q, zones.get(k).c) : keyOf(c, names?.[c.slice(0, 7)] ? c.slice(0, 7) : ''); if (!by.has(id)) by.set(id, {geo: [], src: new Set()});
+    by.get(id).geo.push(f); if (k) { by.get(id).src.add(k); used.add(k); }
+  }
+  const list = [...by].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([id, {geo: l, src}]) => {
+    const p = l[0].properties, com = p.cur || comOf(p.code_insee), nomC = PLM[com]?.[1] || p.nomCur || p.nom_commune, zs = [...src].map(k => zones.get(k));
+    return {id, com, nomC, nIris: l.length,
+      lab: id.endsWith('_R') ? `${nomC} (Iris regroupés)` : ech === 'commune' || id === com ? nomC : ech === 'quartier' ? names[id] || (id.length === 7 ? `Grand quartier ${id}` : p.nom_iris) : p.nom_iris,
+      geometry: l.length === 1 ? {type: l[0].geometry.type, coordinates: l[0].geometry.coordinates} : dissolve(l.map(f => f.geometry)),
+      tot: c => zs.every(z => z.v[c] == null) ? null : sum(zs.map(z => z.v[c] || 0))};
+  });
+  const kept = list.filter(z => z.tot('_T') != null).length;
+  if (types && kept < 3) throw new Error(`les types d'Iris cochés ne laissent que ${kept} zone(s) avec des données : il en faut au moins trois. Cochez d'autres types ou choisissez un territoire plus grand.`);
+  return {list, miss, lost: zones.size - used.size, recutN, out: out.size};
+}
+// affiche les zones assemblées ; vals(zone) donne les champs propres aux données
+function showZones(terr, ech, list, vals, preset, name, src) {
+  const [zl, idF, labF] = ECH[ech];
+  if (list.length < 3) throw new Error(`${terr.nom} ne compte que ${list.length} zone(s) à cette échelle : il en faut au moins trois. Choisissez une échelle plus fine ou un territoire plus grand.`);
+  const feats = list.map(z => ({type: 'Feature', geometry: z.geometry, properties: {[idF]: z.id, [labF]: z.lab, ...(ech === 'commune' || ech === 'departement' ? {} : {CODE_COMMUNE: z.com, COMMUNE: z.nomC}), ...(ech === 'iris' || z.nIris == null ? {} : {NB_IRIS: z.nIris}), ...vals(z)}}));
+  // limites des communes (ou des départements) par-dessus les zones
+  const fc = {type: 'FeatureCollection', features: feats}, up = ech === 'commune' ? f => depOf(f.properties.CODE_COMMUNE) : f => f.properties.CODE_COMMUNE;
+  const multi = ech !== 'departement' && new Set(feats.map(up)).size > 1;
+  S.overlay = multi ? meshBy(fc, up) : null; S.ovName = multi ? ech === 'commune' ? 'Limites des départements' : 'Limites des communes' : '';
+  // des milliers de communes : contours plus fins, sauf épaisseur choisie par l'utilisateur
+  const w = $('#wZone'), nw = feats.length > 10000 ? '0.05' : '0.3';
+  if (['0.3', '0.05'].includes(w.value) && w.value !== nw) { w.value = nw; w.oninput(); }
+  S.tabName = ''; setData(fc, `${terr.nom}, ${zl}${name}`, {id: idF, lab: labF, text: [idF, 'CODE_COMMUNE'], ...preset});
+  S.autoSrc = $('#rSrc').value = src;
+  drawDeco();
+  $('#joinBox').innerHTML = '';
+  return `${fint(feats.length)} ${zl} ${ech === 'commune' ? 'chargées' : 'chargés'}`;
+}
+const recutTxt = (l, ech) => l.length && ech === 'iris' ? ` Iris redécoupés depuis le recensement, réunis en une zone par commune : ${l.slice(0, 5).join(', ')}${l.length > 5 ? ` et ${l.length - 5} autres` : ''}.` : '';
+// superficie en km², quel que soit le sens de tracé des contours
+const km2 = g => sum((g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map(c => { const a = d3.geoArea({type: 'Polygon', coordinates: c}); return Math.min(a, 4 * Math.PI - a); })) * 6371.0088 ** 2;
+const rpVals = (th, cats) => z => ({[th.tot]: z.tot('_T'), ...Object.fromEntries(cats.map(([c, n]) => [n, c !== 'DENS' ? z.tot(c) : z.tot('_T') == null ? null : +(z.tot('_T') / (z.km2 || km2(z.geometry))).toFixed(2)]))});
+async function loadInsee(terr, thKey, ech, year, chosen, types, live, say) {
+  const th = INSEE[thKey], cats = rpCats(thKey, year);
+  if (ech === 'departement') {
+    const [zones, geo] = await Promise.all([fetchRP(terr, thKey, ech, year), fetchDeps()]); if (!live()) return false;
+    if (zones.size < 96 || geo.length < 96) throw new Error(`l'Insee ou l'IGN n'a pas renvoyé les 96 départements (${zones.size} et ${geo.length}). Réessayez dans un moment.`);
+    const txt = `${showZones(terr, ech, depList(geo, zones), rpVals(th, cats),
+      {indic: th.ind, groups: cats.filter(c => chosen.includes(c[0])).map(c => ({f: c[1], n: c[1]}))}, '', `Insee, recensement ${year} ; contours IGN`)}, recensement ${year}.${th.ind ? '' : ' Les indices fondés sur des distances (regroupement, proximité, Feitosa) sont réglés pour une ville : ne les interprétez pas entre départements.'}`;
+    log(`Données officielles : ${terr.nom}, ${th.l.toLowerCase()}. ${txt}`); showMsg(txt, false);
+    return true;
+  }
+  if (terr.type === 'fr') {
+    const list = await comFR(thKey, year); if (!live()) return false;
+    say(`Affichage des ${fint(list.length)} communes…`); await tick();
+    const txt = `${showZones(terr, ech, list, rpVals(th, cats),
+      {indic: th.ind, groups: cats.filter(c => chosen.includes(c[0])).map(c => ({f: c[1], n: c[1]}))}, '', `Insee, recensement ${year} ; contours IGN`)}, recensement ${year}.`;
+    log(`Données officielles : ${terr.nom}, ${th.l.toLowerCase()}. ${txt}`); showMsg(txt, false);
+    return true;
+  }
+  let geo, zones;
+  const anc = isAnc(thKey, ech, year);
+  if (anc) {
+    if (terr.code === (terr.type === 'reg' ? '06' : '976')) throw new Error(`les recensements de 2012 et de 2017 par Iris ne couvrent pas Mayotte. Choisissez 2023.`);
+    ({geo, zones} = await fetchAnc(terr, thKey, year)); if (!live()) return false;
+    if (zones.size < 2) throw noIris(terr.nom);
+  } else if (terr.type === 'com') {
+    let err;
+    [geo, zones] = await Promise.all([fetchContours([terr.code]), fetchRP(terr, thKey, ech, year).catch(e => { err = e; return new Map(); })]);
+    if (!live()) return false;
+    // une commune découpée a plusieurs contours : l'erreur de l'Insee est alors une vraie panne
+    if (geo.length > 1 && err) throw err;
+    if (geo.length < 2 || zones.size < 2) throw noIris(terr.nom);
+  } else {
+    zones = await fetchRP(terr, thKey, ech, year); if (!live()) return false;
+    if (!zones.size) throw new Error(`l'Insee ne renvoie aucune donnée pour ${terr.nom}.`);
+    say(`Données reçues (${fint(zones.size)} zones). Téléchargement des contours…`);
+    geo = await fetchContours(new Set([...zones.keys()].map(k => k.slice(0, 5)))); if (!live()) return false;
+  }
+  const names = ech === 'quartier' ? await quartierNames() : null; if (!live()) return false;
+  say('Assemblage des zones…'); await tick();
+  const {list, miss, lost, recutN, out} = assemble(geo, zones, ech, names, false, types?.set);
+  if (!list.length) throw new Error('les contours de l\'IGN et les données de l\'Insee ne correspondent pas pour ce territoire.');
+  const head = showZones(terr, ech, list, rpVals(th, cats),
+    {indic: th.ind, groups: cats.filter(c => chosen.includes(c[0])).map(c => ({f: c[1], n: c[1]}))}, '', `Insee, recensement ${year}${types ? ` (${types.txt})` : ''} ; contours Iris IGN-Insee${anc ? ` ${ANC[year]}` : ''}`);
+  const whole = ech === 'commune' ? 0 : list.filter(z => z.id.length === 5).length;
+  const txt = `${head}, recensement ${year}${anc ? ` (découpage de ${ANC[year]})` : ''}` + (whole ? `, dont ${fint(whole)} commune${whole > 1 ? 's entières (non découpées' : ' entière (non découpée'} par l'Insee).` : '.') + (types ? ` Seulement : ${types.txt} (${fint(out)} zones d'autres types écartées).` : '') + recutTxt(recutN, ech);
+  log(`Données officielles : ${terr.nom} (${terr.code}), ${th.l.toLowerCase()}. ${txt}`);
+  const w = miss || lost ? `${miss} contour(s) sans données et ${lost} zone(s) sans contour ont été laissés de côté.` : '';
+  if (w) log(w, 'warn');
+  showMsg([txt, w].filter(Boolean).join(' '), !!w);
+  return true;
+}
+const SRC = {}; // sources de la fenêtre « Données Insee »
+const cap = t => t[0].toUpperCase() + t.slice(1);
+const normT = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[-'’]/g, ' ');
+const terrLists = {};
+async function territories(t) {
+  if (t === 'fr') return [METRO];
+  if (terrLists[t]) return terrLists[t];
+  if (t === 'uu' || t === 'aav') {
+    if (!window.CGREG_TERRITOIRES) await addScript('lib/territoires.js');
+    return terrLists[t] = window.CGREG_TERRITOIRES[t].map(([code, nom]) => ({code, nom}));
+  }
+  const path = {epci: 'epcis?fields=nom,code,population', dep: 'departements?fields=nom,code', reg: 'regions?fields=nom,code'}[t];
+  return terrLists[t] = await getJSON(`https://geo.api.gouv.fr/${path}`, 'La recherche de territoires');
+}
+// choix d'un territoire (type, recherche, liste), commun aux deux fenêtres ; prefix : début des identifiants
+function terrPicker(prefix, say, sync, onType) {
+  const ty = $(`#${prefix}Ty`), q = $(`#${prefix}Q`), list = $(`#${prefix}Com`);
+  let found = [], turn = 0, timer = 0;
+  ty.innerHTML = Object.entries(TERR).filter(([k]) => k !== 'fr' || prefix !== 'd').map(([k, t]) => `<option value="${k}">${esc(t.l)}</option>`).join('');
+  const show = (c, i) => `<option value="${i}">${esc(c.nom)} (${esc(c.plus)})${c.population ? `, ${fint(c.population)} hab.` : ''}</option>`;
+  const search = async () => {
+    const txt = q.value.trim(), t = ty.value, me = ++turn;
+    found = []; list.innerHTML = '';
+    if (txt.length < 2 && !TERR[t].all) { say(''); return sync(); }
+    say('Recherche…');
+    try {
+      let r;
+      if (t === 'com') {
+        const p = new URLSearchParams({fields: 'nom,code,population,departement', boost: 'population', limit: '12', ...(/^\d[\dAB]\d{3}$/i.test(txt) ? {code: txt.toUpperCase()} : {nom: txt})});
+        r = (await getJSON(`https://geo.api.gouv.fr/communes?${p}`, 'La recherche de communes')).map(c => ({...c, plus: c.departement?.nom || c.code}));
+      } else {
+        const words = normT(txt).split(/\s+/).filter(Boolean), n0 = normT(txt);
+        r = (await territories(t)).filter(c => { const n = normT(c.nom); return c.code === txt.toUpperCase() || words.every(w => n.includes(w)); });
+        if (words.length) r = r.sort((a, b) => normT(b.nom).startsWith(n0) - normT(a.nom).startsWith(n0) || (b.population || 0) - (a.population || 0) || a.nom.localeCompare(b.nom, 'fr'));
+        r = r.slice(0, 110).map(c => ({...c, plus: c.code}));
+      }
+      if (me !== turn) return;
+      found = r.map(c => ({...c, type: t}));
+      list.innerHTML = found.map(show).join('');
+      if (found.length && (txt || t === 'fr')) list.value = '0';
+      say(found.length ? '' : 'Aucun territoire trouvé. Vérifiez l\'orthographe et le type de territoire.', true);
+    } catch (e) { if (me === turn) say(cap(e.message), true); }
+    sync();
+  };
+  // l'ancienne liste disparaît dès la frappe : on ne peut pas charger le territoire précédent par erreur
+  q.oninput = () => { clearTimeout(timer); turn++; found = []; list.innerHTML = ''; say(q.value.trim().length > 1 ? 'Recherche…' : ''); sync(); timer = setTimeout(search, 250); };
+  ty.onchange = () => { clearTimeout(timer); q.value = ''; q.placeholder = TERR[ty.value].ph; q.disabled = ty.value === 'fr'; onType(ty.value); search(); q.focus(); };
+  list.onchange = sync;
+  const get = () => found[+list.value] && list.value !== '' ? found[+list.value] : null;
+  // reprend le territoire choisi avec l'autre source, sans nouvelle recherche
+  get.set = t => {
+    if (get()?.code === t.code && get().type === t.type || ![...ty.options].some(o => o.value === t.type)) return;
+    clearTimeout(timer); turn++; found = [t]; ty.value = t.type; q.disabled = t.type === 'fr'; q.value = q.disabled ? '' : t.nom; q.placeholder = TERR[t.type].ph;
+    list.innerHTML = show(t, 0); list.value = '0'; say(''); onType(t.type); sync();
+  };
+  return get;
+}
+// l'échelle des communes n'a pas de sens dans une seule commune ; elle est proposée d'abord pour les grands territoires
+function scaleFor(type, name) {
+  const c = $(`input[name=${name}][value=commune]`), d = $(`input[name=${name}][value=departement]`);
+  $$(`input[name=${name}]`).forEach(i => i.disabled = (i === d) !== (type === 'fr'));
+  if (type === 'fr' && name === 'iEch') c.disabled = false;
+  if (type === 'fr') { d.checked = true; return; }
+  if (d?.checked) $(`input[name=${name}][value=iris]`).checked = true;
+  c.disabled = type === 'com';
+  if (type === 'com' && c.checked) $(`input[name=${name}][value=iris]`).checked = true;
+  if (TERR[type].all) c.checked = true;
+}
+// exécution annulable : verrouille la fenêtre, et l'abandonne si elle est fermée pendant le téléchargement
+function dialogJob(pane, say, sync, label) {
+  const dlg = pane.closest('dialog');
+  let job = 0; const st = {loading: false};
+  const lock = v => { st.loading = v; pane.querySelectorAll('fieldset').forEach(f => f.disabled = v); sync(); };
+  dlg.addEventListener('close', () => { if (st.loading) { job++; lock(false); say(''); log(`${label} : chargement annulé.`); } });
+  st.run = async fn => {
+    if (st.loading) return;
+    const me = ++job, live = () => me === job;
+    const slow = setTimeout(() => { if (live()) say('Le service met du temps à répondre, cela peut prendre une minute…'); }, 8000);
+    lock(true); say('Téléchargement des données…');
+    try { await fn(live, t => { clearTimeout(slow); if (live()) say(t); }); }
+    catch (e) { if (live()) { say(cap(e.message), true); log(`${label} : ${e.message}`, 'warn'); } }
+    finally { clearTimeout(slow); if (live()) lock(false); }
+  };
+  return st;
+}
+{
+  const dlg = $('#dInsee'), st = $('#iMsg'), yr = $('#iYr');
+  const say = (t, warn) => { st.hidden = !t; st.textContent = t || ''; st.classList.toggle('w', !!warn); };
+  const chosen = () => $$('#iCats input:checked').map(i => i.value), ech = () => $('input[name=iEch]:checked').value;
+  let J = null, terr = () => null;
+  const frCom = () => $('#iTy').value === 'fr' && ech() === 'commune', noCom = () => frCom() && !COM_FR.includes($('#iTh').value);
+  const sync = () => { $('#iLoad').disabled = $('#iRun').disabled = !(!J?.loading && !noCom() && terr() && chosen().length > (INSEE[$('#iTh').value]?.ind ? 0 : 1)); };
+  const cats = () => {
+    $('#iCatT').textContent = INSEE[$('#iTh').value].ind ? 'À cartographier' : 'Groupes à comparer (au moins deux)';
+    $('#iCats').innerHTML = rpCats($('#iTh').value, yr.value).map(([c, l, on]) => `<label class="chk"><input type="checkbox" value="${esc(c)}" ${on ? 'checked' : ''}>${esc(l)}</label>`).join('');
+    sync();
+  };
+  const tp = typePicker($('#iTyp'), 'iEch', ['H', 'A', 'D', 'Z'], e => e === 'commune' || e === 'departement' ? {off: ['H', 'A', 'D', 'Z'], txt: 'À l\'échelle des ' + (e === 'commune' ? 'communes entières' : 'départements') + ', tous les types sont comptés.'} : {off: [], txt: ''});
+  const note = () => { const t = $('#iTh').value; if (frCom()) { $('#iYrNote').textContent = noCom() ? 'Pour la France par commune, choisissez le thème Population ou Catégorie socioprofessionnelle.' : ''; return; } $('#iYrNote').textContent = isAnc(t, ech(), yr.value) ? `Zones dans leur découpage de ${ANC[yr.value]}.` : rpYears(t, ech()).length > 1 ? '' : ech() === 'departement' ? 'Pour ce thème, l\'Insee ne donne que 2023 par département.' : 'Pour ce thème, 2012 et 2017 sont fournis par commune seulement.'; if (INSEE[t].note) $('#iYrNote').textContent = `${INSEE[t].note} ${$('#iYrNote').textContent}`.trim(); };
+  // années offertes selon l'échelle et le thème ; l'année choisie est gardée si elle existe encore
+  const years = () => {
+    const l = frCom() ? [RP_LAST] : rpYears($('#iTh').value, ech()), old = yr.value;
+    yr.innerHTML = l.map(y => `<option>${y}</option>`).join(''); yr.value = l.includes(old) ? old : l[0];
+    note(); tp.refresh();
+    return yr.value !== old;
+  };
+  $('#iTh').innerHTML = Object.entries(INSEE).map(([k, t]) => `<option value="${k}">${esc(t.l)}</option>`).join('');
+  $('#iTh').value = 'csp';
+  $('#iTh').onchange = () => { years(); cats(); };
+  yr.onchange = () => { note(); cats(); }; $('#iCats').onchange = sync;
+  $$('input[name=iEch]').forEach(r => r.onchange = () => { if (years()) cats(); sync(); });
+  terr = terrPicker('i', say, sync, t => { scaleFor(t, 'iEch'); if (years()) cats(); });
+  J = dialogJob($('#pRP'), say, sync, 'Données officielles');
+  SRC.rp = {terr, open() {}, q: '#iQ'};
+  years(); cats();
+  const go = thenRun => { let ty; try { ty = tp.get(); } catch (e) { say(cap(e.message), true); return; } const t = terr(), args = [$('#iTh').value, ech(), yr.value, chosen(), ty]; if (t) J.run(async (live, say2) => {
+    if (!await loadInsee(t, ...args, live, say2)) return;
+    say(''); dlg.close(); if (thenRun) run();
+  }); };
+  $('#iLoad').onclick = () => go(false); $('#iRun').onclick = () => go(true);
+
+}
+
+/* ---------- Fichier détail du recensement : une ligne par personne enquêtée (Insee, data.gouv.fr) ---------- */
+// Fichiers Parquet rangés par colonnes et triés par canton-ou-ville : seuls les blocs et les variables utiles sont lus.
+const FD_BASE = 'https://static.data.gouv.fr/resources/recensement-de-la-population-fichiers-detail-individus-localises-au-canton-ou-ville-2020-1/';
+const FD = {'2021': {url: FD_BASE + '20250211-164757/rp2021-indcvi.parquet', len: 487646864}, '2020': {url: FD_BASE + '20231023-122841/fd-indcvi-2020.parquet', len: 532554341}};
+// 2022 et 2023 : l'Insee ne permet pas leur lecture directe depuis une autre page ; le fichier téléchargé est ouvert sur l'ordinateur
+Object.assign(FD, {
+  '2022': {local: true, rows: 17549542, mo: 488, dl: 'https://www.insee.fr/fr/statistiques/fichier/8647104/RP2022_indcvi.parquet', page: 'https://www.insee.fr/fr/statistiques/8647104'},
+  '2023': {local: true, rows: 17702858, mo: 506, dl: 'https://www.insee.fr/fr/statistiques/fichier/9075625/RP2023_indcvi.parquet', page: 'https://www.insee.fr/fr/statistiques/9075625'}
+});
+// « Logements ordinaires » : une ligne par logement enquêté, occupé ou non ; toujours un fichier téléchargé
+const FDL = {
+  '2022': {local: true, rows: 26301364, mo: 499, dl: 'https://www.insee.fr/fr/statistiques/fichier/8647099/RP2022_logemt.parquet', page: 'https://www.insee.fr/fr/statistiques/8647099'},
+  '2023': {local: true, rows: 26555672, mo: 521, dl: 'https://www.insee.fr/fr/statistiques/fichier/9070285/RP2023_logemt.parquet', page: 'https://www.insee.fr/fr/statistiques/9070285'}
+};
+// ce qui distingue les deux fichiers : w = poids, geo = colonnes qui situent la ligne (la première sert à trier les blocs)
+const FDK = {
+  ind: {fd: FD, w: 'IPONDI', geo: ['IRIS'], sort: 'CANTVILLE', lib: 'fd-variables', dic: 'CGREG_FD', v1: 'CS1', vf: 'HLML', y: '2021',
+    u: 'personnes', keep: 'personnes retenues', enq: 'enquêtées', seen: 'Personnes enquêtées', rest: 'Autres personnes retenues', all: 'Population retenue', none: 'aucune personne ne correspond à ces choix.', out: 'Les personnes concernées ne sont dans aucun groupe.', hab: 'habitants',
+    com: 'Communes découpées en Iris', ref: 'Toute la population retenue par les filtres'},
+  log: {fd: FDL, w: 'IPONDL', geo: ['COMMUNE', 'IRIS'], sort: 'COMMUNE', lib: 'fd-logements', dic: 'CGREG_FDL', v1: 'STOCD', vf: 'CATL', y: '2023',
+    u: 'logements', keep: 'logements retenus', enq: 'enquêtés', seen: 'Logements enquêtés', rest: 'Autres logements retenus', all: 'Logements retenus', none: 'aucun logement ne correspond à ces choix.', out: 'Les logements concernés ne sont dans aucun groupe.', hab: 'logements',
+    com: 'Communes entières', ref: 'Tous les logements retenus par les filtres'}
+};
+// reconnaît le fichier choisi et l'associe à son type et à son année ; renvoie {kind, year, sure}
+async function fdAttach(file, asked) {
+  if (!/\.parquet$/i.test(file.name)) throw new Error('choisissez le fichier au format Parquet (nom terminé par « .parquet »), pas le CSV ni l\'archive zip.');
+  if (!window.hyparquet) await addScript('lib/hyparquet.js');
+  const f = {byteLength: file.size, slice: async (a, b = file.size) => { try { return await file.slice(a, b).arrayBuffer(); } catch { throw new Error('le fichier n\'est plus lisible sur l\'ordinateur. Choisissez-le de nouveau.'); } }};
+  let md; try { md = await hyparquet.parquetMetadataAsync(f); } catch { throw new Error('ce fichier n\'est pas un fichier Parquet complet. Le téléchargement est peut-être inachevé.'); }
+  const names = md.row_groups[0].columns.map(c => c.meta_data.path_in_schema.join('.')), rows = Number(md.num_rows);
+  const kind = Object.keys(FDK).find(k => [...FDK[k].geo, FDK[k].sort, FDK[k].w].every(c => names.includes(c)));
+  if (!kind) throw new Error('ce n\'est ni le fichier « Individus localisés au canton-ou-ville » ni le fichier « Logements ordinaires » de l\'Insee.');
+  const FD = FDK[kind].fd;
+  if (kind === 'ind' && !names.includes('GS')) throw new Error('ce fichier est antérieur à 2022. Les années 2021 et 2020 se lisent directement, sans téléchargement.');
+  const zip = [...new Set(md.row_groups[0].columns.map(c => c.meta_data.codec))].filter(c => !['UNCOMPRESSED', 'SNAPPY'].includes(c));
+  if (zip.length) throw new Error(`la compression de ce fichier (${zip.join(', ')}) n'est pas prise en charge.`);
+  const exact = Object.keys(FD).find(y => FD[y].rows === rows), year = exact || file.name.match(/20\d\d/)?.[0] || asked;
+  if (!FD[year]?.local) throw new Error('seules les années 2022 et 2023 de ce fichier sont prises en charge.');
+  Object.assign(FD[year], {file: f, md, names, name: file.name}); fdCache.key = '';
+  return {kind, year, sure: !!exact};
+}
+const FD_CUTS = {AGEREV: '15, 25, 40, 55, 65, 80', AGED: '15, 25, 40, 55, 65, 80', ANAI: '1940, 1960, 1980, 2000'};
+const fdCache = {key: '', cols: new Map()};
+async function fdRange(url, a, b) {
+  for (const wait of [25000, 60000]) try {
+    const r = await fetch(url, {headers: {Range: `bytes=${a}-${b - 1}`}, signal: AbortSignal.timeout(wait)});
+    // sans lecture partielle, le serveur enverrait le fichier entier (près de 500 Mo)
+    if (r.status !== 206) { r.body?.cancel(); throw new Error(r.status === 200 ? 'data.gouv.fr ne permet pas la lecture partielle du fichier pour le moment.' : `data.gouv.fr a répondu par une erreur (${r.status}).`); }
+    return await r.arrayBuffer();
+  } catch (e) {
+    if (e.name === 'TimeoutError' && wait === 25000) continue;
+    throw e.name === 'TimeoutError' ? new Error('data.gouv.fr met trop de temps à répondre. Réessayez dans un moment.') : e instanceof TypeError ? new Error('data.gouv.fr est injoignable. Vérifiez la connexion Internet, puis réessayez.') : e;
+  }
+}
+async function fdOpen(kind, year) {
+  const F = FDK[kind].fd[year];
+  if (!window.hyparquet) await addScript('lib/hyparquet.js');
+  if (F.local) { if (!F.file) throw new Error('choisissez d\'abord le fichier téléchargé.'); return F; }
+  F.file = {byteLength: F.len, slice: (a, b = F.len) => fdRange(F.url, a, b)};
+  F.md ??= await hyparquet.parquetMetadataAsync(F.file);
+  F.names ??= F.md.row_groups[0].columns.map(c => c.meta_data.path_in_schema.join('.'));
+  return F;
+}
+// communes du territoire ; whole : communes non découpées en Iris, que le fichier ne permet pas de localiser
+async function fdTerritory(terr) {
+  if (terr.type === 'com') return {coms: new Set([terr.code]), whole: 0};
+  const z = await fetchRP(terr, 'immi', 'iris', RP_LAST), coms = new Set(); let whole = 0, pop = 0;
+  if (!z.size) throw new Error(`l'Insee ne renvoie aucune donnée pour ${terr.nom}.`);
+  for (const [k, {v}] of z) { coms.add(comOf(k.slice(0, 5))); if (k.length === 5) { whole++; pop += v._T || 0; } }
+  return {coms, whole, pop};
+}
+// colonnes demandées, réduites aux lignes du territoire ; les colonnes déjà lues sont gardées
+async function fdRead(kind, terr, T, year, cols, live, say) {
+  const K = FDK[kind], F = await fdOpen(kind, year), key = `${kind}|${year}|${terr.type}|${terr.code}`, C = fdCache;
+  if (C.key !== key) { C.key = key; C.cols = new Map(); C.idx = null; }
+  const mem = C.cols, need = [...new Set([...K.geo, K.w, ...cols])].filter(c => !mem.has(c));
+  if (!need.length) return mem;
+  const deps = new Set([...T.coms].map(depOf)), ci = F.names.indexOf(K.sort), parts = []; let start = 0;
+  F.md.row_groups.forEach((g, i) => {
+    const n = Number(g.num_rows), s = g.columns[ci].meta_data.statistics || {}, lo = String(s.min_value ?? s.min ?? ''), hi = String(s.max_value ?? s.max ?? '~');
+    if ([...deps].some(d => hi >= d && lo <= d + '~')) parts.push({i, start, n}); start += n;
+  });
+  const out = Object.fromEntries(need.map(c => [c, []])), idx = C.idx || {};
+  for (const [j, p] of parts.entries()) {
+    say(`Lecture du fichier détail ${year}${parts.length > 1 ? `, bloc ${j + 1} sur ${parts.length}` : ''}…`); await tick();
+    const D = Object.fromEntries(need.map(c => [c, new Array(p.n)]));
+    await hyparquet.parquetRead({file: F.file, metadata: F.md, columns: need, rowStart: p.start, rowEnd: p.start + p.n, onChunk: c => { const a = D[c.columnName], o = c.rowStart - p.start; for (let i = 0; i < c.columnData.length; i++) a[o + i] = c.columnData[i]; }});
+    if (!live()) return null;
+    if (!idx[p.i]) {
+      const ok = new Map(), l = [];
+      D[K.geo[0]].forEach((v, i) => { let k = ok.get(v); if (k === undefined) ok.set(v, k = v[0] !== 'Z' && T.coms.has(comOf(v.slice(0, 5)))); if (k) l.push(i); });
+      idx[p.i] = l;
+    }
+    for (const c of need) for (const i of idx[p.i]) out[c].push(D[c][i]);
+  }
+  if (C.key !== key) return null;
+  // commune non découpée en Iris : la commune entière tient lieu de zone
+  if (out.COMMUNE) out.IRIS = out.IRIS.map((v, i) => v[0] === 'Z' ? out.COMMUNE[i] : v);
+  C.idx = idx; need.forEach(c => mem.set(c, out[c]));
+  return mem;
+}
+// codes 2020 écrits sans zéros à gauche (« 5 » au lieu de « 05 »)
+const fdCode = (v, has) => { const s = v == null ? '' : String(v); return has(s) ? s : has(s.padStart(2, '0')) ? s.padStart(2, '0') : has(s.padStart(3, '0')) ? s.padStart(3, '0') : s; };
+// spec : {w, g: [{v, of}], names, filters: [{v, ok}]} → Map(Iris → {pop, n, w[], c[]})
+function fdCount(mem, spec) {
+  const iris = mem.get('IRIS'), typ = mem.get('CATIRIS'), w = mem.get(spec.w), memo = f => { const m = new Map(); return x => { let r = m.get(x); if (r === undefined) m.set(x, r = f(x)); return r; }; };
+  const G = spec.g.map(g => ({a: mem.get(g.v), f: memo(g.of), n: g.names.length})), L = spec.filters.map(f => ({a: mem.get(f.v), f: memo(f.ok)})), ng = spec.names.length, Z = new Map();
+  for (let i = 0; i < iris.length; i++) {
+    let z = Z.get(iris[i]); if (!z) Z.set(iris[i], z = {t: typ?.[i], pop: 0, tot: 0, n: 0, w: new Float64Array(ng), c: new Uint32Array(ng)});
+    const p = typeof w[i] === 'string' ? +w[i].replace(',', '.') : +w[i]; z.pop += p;
+    if (!L.every(l => l.f(l.a[i]))) continue;
+    z.tot += p; z.n++;
+    let k = 0; for (const g of G) { const j = g.f(g.a[i]); if (j < 0) { k = -1; break; } k = k * g.n + j; }
+    if (k < 0 && spec.rest) k = 1;
+    if (k >= 0) { z.w[k] += p; z.c[k]++; }
+  }
+  return Z;
+}
+{
+  const dlg = $('#dInsee'), pane = $('#pDet'), st = $('#dMsg'), box = $('#dCtl'), filt = $('#dFil');
+  const say = (t, warn) => { st.hidden = !t; st.textContent = t || ''; st.classList.toggle('w', !!warn); };
+  const ech = () => $('input[name=dEch]:checked').value, kind = () => $('#dKind').value, K = () => FDK[kind()], V = () => window[K().dic], year = () => $('#dYr').value;
+  // dictionnaire de l'année choisie, limité aux variables du fichier ouvert
+  const dics = new Map(), dic = () => {
+    const y = year(), F = K().fd[y], key = kind() + y + (F.names ? '+' : '');
+    if (!dics.has(key)) {
+      const add = V().y[y] || {}, d = {};
+      for (const [k, e] of [...Object.entries(add), ...Object.entries(V().v).filter(([k]) => !(k in add))]) if (e && !(e.y && y < e.y) && (F.names ? F.names.includes(k) : !e.o)) d[k] = e;
+      dics.set(key, d);
+    }
+    return dics.get(key);
+  };
+  const strange = new Map(); // codes absents du dictionnaire, signalés au contrôle
+  let J = null, terr = () => null, ready = null, ed1 = null, ed2 = null, eds = [];
+  const sync = () => { const busyJ = J?.loading, F = K().fd[year()]; $('#dRead').disabled = busyJ || !terr() || !ed1 || !F || (F.local && !F.file); $('#dLoad').disabled = $('#dRun').disabled = busyJ || !ready; };
+  const stale = () => { if (ready) { ready = null; box.hidden = true; } sync(); };
+  const varOpts = (sel, none) => {
+    const fam = d3.group(Object.entries(dic()), ([, d]) => d.f);
+    return (none ? `<option value="">${none}</option>` : '') + V().fam.filter(f => fam.has(f)).map(f => `<optgroup label="${esc(f)}">${fam.get(f).map(([k, d]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(d.l)}</option>`).join('')}</optgroup>`).join('');
+  };
+  const outside = l => /^(hors |sans objet)/i.test(l) || kind() === 'log' && /^logement ordinaire/i.test(l);
+  // éditeur d'une variable : groupes (modalités réunies par un même nom, ou classes) ou filtre
+  function editor(host, sel, mode, none) {
+    host.innerHTML = `<div class="dv"><select class="vsel" aria-label="Variable">${varOpts(sel, none)}</select>${mode === 'f' ? '<select class="vkeep" aria-label="Sens du filtre"><option value="1">Garder</option><option value="0">Exclure</option></select><button class="btn vdel" type="button" aria-label="Retirer ce filtre">Retirer</button>' : ''}</div><div class="vbody"></div>`;
+    const vs = host.querySelector('.vsel'), body = host.querySelector('.vbody'), keep = host.querySelector('.vkeep');
+    const num = () => dic()[vs.value]?.n;
+    const cuts = () => [...new Set((body.querySelector('.vcut')?.value || '').split(/[;,\s]+/).filter(Boolean).map(Number))].filter(isFinite).sort((a, b) => a - b);
+    const classes = () => { const c = cuts(), e = dic()[vs.value], y = vs.value === 'ANAI' || e.yr, u = n => y ? '' : e.u ? ` ${e.u}${n > 1 ? 's' : ''}` : ' ans'; return c.length ? [y ? `Avant ${c[0]}` : c[0] - 1 === e.lo ? `${e.lo}${u(e.lo)}` : `Moins de ${c[0]}${u(c[0])}`, ...c.slice(1).map((v, i) => v - 1 === c[i] ? `${c[i]}${u(c[i])}` : `${c[i]} à ${v - 1}${u(v - 1)}`), y ? `${c.at(-1)} et après` : `${c.at(-1)}${u(c.at(-1))} ou plus`] : []; };
+    const draw = () => {
+      const d = dic()[vs.value]; if (!d) { body.innerHTML = ''; return; }
+      if (d.n && mode === 'g') { body.innerHTML = `<label class="f"><span>Limites des classes, séparées par des virgules</span><input type="text" class="vcut" value="${d.c || FD_CUTS[vs.value]}"></label><div class="inote vprev"></div>`; const pv = () => body.querySelector('.vprev').textContent = classes().join(' · '); body.querySelector('.vcut').oninput = pv; pv(); }
+      else if (d.n) body.innerHTML = `<div class="row"><label class="f"><span>De</span><input type="number" class="va" value="${d.yr || vs.value === 'ANAI' ? 1960 : d.u ? 1 : d.z ? 0 : 25}"></label><label class="f"><span>À (inclus)</span><input type="number" class="vb" value="${d.yr || vs.value === 'ANAI' ? 1999 : d.u ? 2 : d.z ? 4 : 64}"></label></div>`;
+      else {
+        const on = ([c, l]) => mode === 'f' ? false : ['CS1', 'GS'].includes(vs.value) ? '3456'.includes(c) : !outside(l);
+        body.innerHTML = `<div class="vtools"><button class="btn" type="button" data-all="1">Tout cocher</button><button class="btn" type="button" data-all="0">Tout décocher</button></div><div class="vlist ${mode === 'g' ? 'vg' : ''}">${d.m.map(m => `<label class="chk"><input type="checkbox" value="${esc(m[0])}" ${on(m) ? 'checked' : ''}><span>${esc(m[1])}</span></label>${mode === 'g' ? `<input type="text" class="vname" value="${esc(m[1])}" aria-label="Nom du groupe pour ${esc(m[1])}">` : ''}`).join('')}</div>${mode === 'g' ? '<div class="inote">Donnez le même nom à plusieurs lignes pour les réunir en un seul groupe.</div>' : ''}`;
+        body.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { body.querySelectorAll('input[type=checkbox]').forEach(i => i.checked = b.dataset.all === '1'); stale(); });
+      }
+    };
+    vs.onchange = () => { draw(); shown = JSON.stringify(dic()[vs.value]?.m); }; draw();
+    const has = c => dic()[vs.value].m.some(m => m[0] === c);
+    const code = x => { const c = fdCode(x, has), k = vs.value; if (!has(c)) strange.set(k, (strange.get(k) || new Set()).add(c || '(vide)')); return c; };
+    let shown = JSON.stringify(dic()[vs.value]?.m);
+    return {
+      host, get v() { return vs.value; },
+      // changement d'année : les choix sont gardés tant que la variable et ses modalités restent les mêmes
+      refresh() {
+        const o = vs.value, twin = {CS1: 'GS', GS: 'CS1'}[o], v = dic()[o] ? o : dic()[twin] ? twin : ''; vs.innerHTML = varOpts(v, none);
+        if (o && !v) vs.selectedIndex = 0;
+        const now = JSON.stringify(dic()[vs.value]?.m); if (vs.value !== o || now !== shown) draw(); shown = now;
+      },
+      // {v, names, of: valeur → rang du groupe ou -1}
+      group() {
+        if (!vs.value) return null;
+        const {l, z} = dic()[vs.value];
+        if (num()) { const c = cuts(), names = classes(); if (!c.length) throw new Error(`indiquez au moins une limite de classe pour « ${l} ».`); return {v: vs.value, l, names, of: x => x == null || x === '' || !isFinite(+x) || z?.includes(+x) ? -1 : d3.bisectRight(c, +x)}; }
+        const names = [], m = new Map(), nm = [...body.querySelectorAll('.vname')];
+        body.querySelectorAll('input[type=checkbox]').forEach((i, k) => { if (!i.checked) return; const n = nm[k].value.trim() || dic()[vs.value].m[k][1]; if (!names.includes(n)) names.push(n); m.set(i.value, names.indexOf(n)); });
+        if (!names.length) throw new Error(`cochez au moins une ligne pour « ${l} ».`);
+        return {v: vs.value, l, names, of: x => m.get(code(x)) ?? -1};
+      },
+      // {v, ok, txt}
+      filter() {
+        const {l, z} = dic()[vs.value], k = keep.value === '1';
+        if (num()) { const [a, b] = ['.va', '.vb'].map(s => +body.querySelector(s).value); if (!(a <= b)) throw new Error(`le filtre « ${l} » a des limites inversées.`); return {v: vs.value, ok: x => (x !== '' && +x >= a && +x <= b && !z?.includes(+x)) === k, txt: `${k ? '' : 'hors '}${l.toLowerCase()} de ${a} à ${b}`}; }
+        const on = [...body.querySelectorAll('input:checked')].map(i => i.value), s = new Set(on);
+        if (!on.length) throw new Error(`cochez au moins une ligne dans le filtre « ${l} », ou retirez-le.`);
+        const names = dic()[vs.value].m.filter(m => s.has(m[0])).map(m => m[1]);
+        return {v: vs.value, ok: x => s.has(code(x)) === k, txt: `${k ? 'seulement' : 'hors'} ${names.slice(0, 3).join(', ')}${names.length > 3 ? `… (${names.length})` : ''}`};
+      }
+    };
+  }
+  const addFilter = () => { const h = document.createElement('div'); h.className = 'vitem'; filt.append(h); const e = editor(h, K().vf, 'f'); eds.push(e); h.querySelector('.vdel').onclick = () => { eds = eds.filter(x => x !== e); h.remove(); stale(); }; stale(); };
+  const spec = () => {
+    const g = [ed1.group(), ed2.group()].filter(Boolean), filters = eds.map(e => e.filter());
+    if (g.length > 1 && g[0].v === g[1].v) throw new Error('choisissez deux variables différentes pour le croisement.');
+    const names = g.length > 1 ? g[0].names.flatMap(a => g[1].names.map(b => `${a} × ${b}`)) : [...g[0].names];
+    if (names.length > 30) throw new Error(`cette sélection donne ${names.length} groupes. Restez à 30 au plus, en réunissant des lignes ou en en décochant.`);
+    // un seul groupe : il est comparé au reste de la population retenue
+    const rest = names.length === 1; if (rest) names.push(K().rest);
+    const types = tp.get(); if (types && ech() !== 'commune') types.set.add('X'); // sans contour, ces Iris sont signalés à part
+    return {w: K().w, g, names, rest, filters, types, what: g.map(x => x.l).join(' × '), txt: [types?.txt, ...filters.map(f => f.txt)].filter(Boolean).join(' ; ')};
+  };
+  // regroupe les Iris à l'échelle voulue pour le contrôle, sans les contours
+  const read = () => { const t = terr(); let sp; try { sp = spec(); } catch (e) { say(cap(e.message), true); return; } const E = ech(), Y = year(), kd = kind(), k0 = K(); ready = null; box.hidden = true;
+    J.run(async (live, say2) => {
+      const T = await fdTerritory(t); if (!live()) return;
+      const mem = await fdRead(kd, t, T, Y, [...sp.g.map(x => x.v), ...sp.filters.map(f => f.v), ...(sp.types ? ['CATIRIS'] : [])], live, say2); if (!mem || !live()) return;
+      if (!mem.get('IRIS').length) throw noIris(t.nom);
+      say2('Comptage…'); await tick();
+      strange.clear(); const Z = fdCount(mem, sp), names = await quartierNames(); if (!live()) return;
+      const zones = new Map(), offs = new Set(); let offPop = 0, small = 0, n = 0, tot = 0, pop = 0; const gw = new Float64Array(sp.names.length), gc = new Float64Array(sp.names.length);
+      for (const [k, z] of Z) {
+        if (sp.types && !sp.types.set.has(z.t)) { offs.add(k); offPop += z.pop; continue; }
+        n += z.n; tot += z.tot; pop += z.pop; z.w.forEach((x, i) => { gw[i] += x; gc[i] += z.c[i]; });
+        // Iris de moins de 200 habitants : l'Insee masque leur code, seule la commune est connue
+        if (k.endsWith('XXXX') && E !== 'commune') { small += z.pop; continue; }
+        const id = E === 'commune' ? comOf(k.slice(0, 5)) : k; let o = zones.get(id);
+        if (!o) zones.set(id, o = {q: names[k.slice(0, 7)] ? k.slice(0, 7) : '', v: {_T: 0, _n: 0, ...Object.fromEntries(sp.names.map((_, i) => ['g' + i, 0]))}});
+        o.v._T += z.tot; o.v._n += z.n; z.w.forEach((x, i) => o.v['g' + i] += x);
+      }
+      if (!n) throw new Error(k0.none);
+      const per = d3.rollup([...zones], l => sum(l.map(([, z]) => z.v._n)), ([k, z]) => E === 'quartier' ? z.q || comOf(k.slice(0, 5)) : k), ns = [...per.values()].sort((a, b) => a - b);
+      ready = {t, T, sp, E, Y, K: k0, zones, small, ns, offs};
+      const warn = []; const low = ns.filter(x => x < 30).length, gl = sp.names.filter((_, i) => gc[i] > 0 && gc[i] / ns.length < 5);
+      if (ns.length < 3) warn.push(`Il n'y a que ${ns.length} zone(s) à cette échelle, et il en faut au moins trois pour calculer : choisissez une échelle plus fine ou un territoire plus grand.`);
+      for (const [k, s] of strange) warn.push(`Codes non prévus dans « ${dic()[k]?.l || k} » : ${[...s].slice(0, 6).join(', ')}. ${k0.out}`);
+      if (offs.size) warn.push(`${fint(offs.size)} Iris${kd === 'log' ? ' ou communes' : ''} d'autres types sont écartés (${fint(offPop)} ${k0.hab}).`);
+      if (low) warn.push(`${low} zone(s) sur ${ns.length} comptent moins de 30 ${k0.u} ${k0.enq}.`);
+      if (gl.length) warn.push(`Moins de 5 ${k0.u} ${k0.enq} par zone en moyenne pour : ${gl.slice(0, 4).join(', ')}${gl.length > 4 ? '…' : ''}. Le hasard de l'enquête peut gonfler fortement leurs indices.`);
+      if (T.whole && kd === 'ind') warn.push(`${fint(T.whole)} commune(s) non découpées en Iris (${fint(T.pop)} habitants en ${RP_LAST}) sont absentes : ce fichier ne permet pas de les localiser.`);
+      if (small) warn.push(`${fint(small)} habitants vivent dans des Iris de moins de 200 habitants, non localisés par l'Insee : ils sont laissés de côté.`);
+      box.innerHTML = `<div class="dstat"><span><b>${fint(tot)}</b> ${k0.keep} sur ${fint(pop)}</span><span><b>${fint(n)}</b> ${k0.enq}</span><span><b>${fint(ns[ns.length >> 1])}</b> ${k0.enq} dans une zone médiane (de ${fint(ns[0])} à ${fint(ns.at(-1))}, ${fint(ns.length)} zones)</span></div>
+        <div class="dtab"><table><thead><tr><th>Groupe</th><th>${cap(k0.u)}</th><th>Part</th><th>${cap(k0.enq)}</th></tr></thead><tbody>${sp.names.map((g, i) => `<tr><td>${esc(g)}</td><td>${fint(gw[i])}</td><td>${fr(100 * gw[i] / tot, 1)} %</td><td>${fint(gc[i])}</td></tr>`).join('')}</tbody></table></div>${warn.length ? `<div class="msg">${warn.map(esc).join('<br>')}</div>` : ''}`;
+      box.hidden = false; say(''); box.scrollIntoView({block: 'nearest'});
+    }); };
+  const load = thenRun => { const R = ready, min = $('#dMin').checked ? Math.max(0, +$('#dMinN').value || 0) : 0; if (R) J.run(async (live, say2) => {
+    say2('Téléchargement des contours…');
+    const coms = R.t.type === 'com' ? [R.t.code] : new Set([...R.zones.keys(), ...R.offs].map(k => comOf(k.slice(0, 5))));
+    const geo = await fetchContours(coms), names = await quartierNames(); if (!live()) return;
+    say2('Assemblage des zones…'); await tick();
+    // copie : l'assemblage modifie les zones, et le contrôle doit rester réutilisable
+    const zones = new Map([...R.zones].map(([k, z]) => [k, {q: z.q, v: {...z.v}}])), {list, lost, recutN} = assemble(geo, zones, R.E, names, true, R.sp.types?.set, R.offs), {sp} = R;
+    const usable = sp.names.map((n, i) => [n, 'g' + i]), all = R.K.all; let weak = 0;
+    const src = `Insee, recensement ${R.Y}, fichier détail${R.K === FDK.log ? ' Logements' : ''}${sp.txt ? ` (${sp.txt.length > 90 ? sp.txt.slice(0, 88) + '…' : sp.txt})` : ''} ; contours Iris IGN-Insee`;
+    const head = showZones(R.t, R.E, list, z => { const n = z.tot('_n'), ko = n != null && n < min; if (ko && n > 0) weak++; return {[all]: z.tot('_T'), [R.K.seen]: n, ...Object.fromEntries(usable.map(([f, c]) => [f, ko ? null : z.tot(c)]))}; },
+      {groups: usable.map(([f]) => ({f, n: f})), ...(usable.length < 2 || $('#dRef').value === 'all' ? {ref: 'field', refField: all} : {})}, `, ${R.K === FDK.log ? 'logements ' : ''}${R.Y}`, src);
+    const txt = `${head}, fichier détail ${R.K === FDK.log ? 'Logements ' : ''}${R.Y} : ${sp.what}${sp.txt ? `. Filtres : ${sp.txt}` : ''}.${recutTxt(recutN, R.E)}`;
+    const w = [weak && `${weak} zone(s) sous le seuil de ${min} ${R.K.u} ${R.K.enq} sont exclues du calcul.`, lost && `${lost} zone(s) sans contour ont été laissées de côté.`].filter(Boolean).join(' ');
+    log(`Fichier détail : ${R.t.nom} (${R.t.code}). ${txt}`); if (w) log(w, 'warn');
+    showMsg([txt, w].filter(Boolean).join(' '), !!w);
+    say(''); dlg.close(); if (thenRun) run();
+  }); };
+  const tp = typePicker($('#dTyp'), 'dEch', ['H', 'A', 'D', 'X', 'Z'], e => kind() === 'log' ? {off: ['X'], txt: ''} : e === 'commune' ? {off: ['Z'], txt: 'Z : ce fichier ne permet pas de localiser les communes non découpées.'} : {off: ['X', 'Z'], txt: 'X et Z : ce fichier ne permet pas de les placer sur la carte à cette échelle.'});
+  $$('input[name=dEch]').forEach(r => r.onchange = () => tp.refresh());
+  terr = terrPicker('d', say, () => stale(), t => { scaleFor(t, 'dEch'); tp.refresh(); }); tp.refresh();
+  J = dialogJob(pane, say, sync, 'Fichier détail');
+  const years = () => { const fd = K().fd; $('#dYr').innerHTML = Object.keys(fd).sort().reverse().map(y => `<option value="${y}">${y}${fd[y].local ? ' (fichier à télécharger)' : ''}</option>`).join(''); $('#dYr').value = K().y; };
+  years();
+  $('#dRead').onclick = read; $('#dLoad').onclick = () => load(false); $('#dRun').onclick = () => load(true); $('#dAdd').onclick = addFilter;
+  const onYear = () => {
+    const y = year(), F = K().fd[y]; $('#dLoc').hidden = !F.local;
+    if (F.local) {
+      $('#dLocT').textContent = F.file ? `Fichier ouvert : ${F.name}. Il reste sur votre ordinateur, rien n'est envoyé.` : `L'Insee ne permet pas de lire ce fichier à distance. Téléchargez-le une fois (${F.mo} Mo), puis choisissez-le ici. Il reste sur votre ordinateur.`;
+      $('#dLocA').href = F.dl; $('#dLocA').textContent = `Télécharger le fichier ${y} (${F.mo} Mo)`; $('#dLocP').href = F.page; $('#dLocB').textContent = F.file ? 'Choisir un autre fichier' : 'Choisir le fichier téléchargé';
+    }
+    [ed1, ed2, ...eds].forEach(e => e?.refresh()); stale();
+  };
+  $('#dYr').addEventListener('change', () => { say(''); onYear(); });
+  // autre fichier : autres variables, donc les choix repartent de zéro
+  const onKind = async y => {
+    const k = K(); pane.classList.toggle('dlogt', kind() === 'log');
+    $('#dComL').textContent = k.com; $('#dRefA').textContent = k.ref; $('#dMinU').textContent = `${k.u} ${k.enq}`;
+    ed1 = ed2 = null; eds = []; filt.innerHTML = ''; $('#dG1').innerHTML = $('#dG2').innerHTML = ''; years(); if (y) $('#dYr').value = y;
+    tp.refresh(); onYear(); await open();
+  };
+  $('#dKind').addEventListener('change', () => { say(''); onKind(); });
+  $('#dLocB').onclick = () => $('#dLocF').click();
+  $('#dLocF').onchange = async e => {
+    const file = e.target.files[0], asked = year(); e.target.value = ''; if (!file) return;
+    say('Ouverture du fichier…');
+    try {
+      const r = await fdAttach(file, asked); dics.delete(r.kind + r.year + '+'); const other = r.kind !== kind();
+      if (other) { $('#dKind').value = r.kind; await onKind(r.year); } else { $('#dYr').value = r.year; onYear(); }
+      say(!r.sure ? `Fichier ouvert comme recensement ${r.year}, mais son nombre de lignes n'est pas celui annoncé par l'Insee. Vérifiez qu'il s'agit de la bonne année.` : other ? `Ce fichier est celui des ${r.kind === 'log' ? 'logements' : 'individus'} de ${r.year} : le choix a été adapté.` : r.year !== asked ? `Ce fichier est celui de ${r.year} : l'année a été changée.` : '', !r.sure);
+    } catch (err) { say(cap(err.message), true); }
+  };
+  // tout changement de choix périme le contrôle affiché
+  ['input', 'change'].forEach(ev => pane.addEventListener(ev, e => { if (!e.target.closest('.dopt')) stale(); }));
+  const open = async () => {
+    if (ed1) return;
+    const k = K();
+    try { if (!V()) await addScript(`lib/${k.lib}.js`); if (ed1 || k !== K()) return; ed1 = editor($('#dG1'), k.v1, 'g'); ed2 = editor($('#dG2'), '', 'g', '(pas de croisement)'); sync(); }
+    catch (e) { say(cap(e.message), true); }
+  };
+  SRC.det = {terr, open, q: '#dQ'};
+  sync();
+}
+/* ---------- Filosofi : niveau de vie et pauvreté (Insee). Des indicateurs, jamais des effectifs ---------- */
+// [après redistribution (DISP), revenu déclaré (DEC)]
+const FILO_V = {
+  MED: ['Niveau de vie médian (€ par an)', 'Revenu déclaré médian (€ par an)'], TP60: ['Taux de pauvreté (%)', 'Taux de bas revenus déclarés (%)'],
+  D1: ['Niveau de vie, 1er décile (€ par an)', 'Revenu déclaré, 1er décile (€ par an)'], D9: ['Niveau de vie, 9e décile (€ par an)', 'Revenu déclaré, 9e décile (€ par an)'],
+  RD: ['Rapport interdécile D9/D1', 'Rapport interdécile D9/D1 des revenus déclarés'], GI: ['Indice de Gini des niveaux de vie', 'Indice de Gini des revenus déclarés']
+};
+const filoL = f => ({page: `https://www.insee.fr/fr/statistiques/${f.split('/')[0]}`, dl: `https://www.insee.fr/fr/statistiques/fichier/${f}`});
+// 2023 par commune : API de l'Insee ; le reste : fichier téléchargé par l'utilisateur. L'Insee n'a pas publié 2022.
+const FILO = {
+  departement: {'2023': {api: true}},
+  commune: {'2023': {api: true}, '2021': filoL('7756729/base-cc-filosofi-2021-geo2025_csv.zip'), '2020': filoL('6692392/base-cc-filosofi-2020_CSV.zip'), '2019': filoL('6036902/base-cc-filosofi-2019_CSV.zip'), '2018': filoL('5009236/base-cc-filosofi-2018_CSV_geo2021.zip'), '2017': filoL('4507225/base-filosofi-2017_CSV.zip')},
+  iris: {'2021': filoL('8229323/BASE_TD_FILO_IRIS_2021_DISP_CSV.zip'), '2020': filoL('7233950/BASE_TD_FILO_DISP_IRIS_2020_CSV.zip'), '2019': filoL('6049648/BASE_TD_FILO_DISP_IRIS_2019.zip'), '2018': filoL('5055909/BASE_TD_FILO_DISP_IRIS_2018.zip'), '2017': filoL('4479212/BASE_TD_FILO_DISP_IRIS_2017.xlsx'), '2015': filoL('4217503/BASE_TD_FILO_DISP_IRIS_2015.xls'), '2014': filoL('3288151/BASE_TD_FILO_DISP_IRIS_2014.xls'), '2013': filoL('2673683/BASE_TD_FILO_DISP_IRIS_2013.xls')}
+};
+const filoNum = v => { if (typeof v === 'number') return isFinite(v) ? v : null; const t = String(v ?? '').replace(/\s/g, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(t) ? +t : null; }; // « s », « ns », « nd » : secret ou non disponible
+// tableau de lignes → {ech, year, kind, keys, map} ; null si ce n'est pas une table Filosofi
+function filoTable(rows) {
+  for (let h = 0; h < Math.min(rows.length, 15); h++) {
+    const head = (rows[h] || []).map(c => String(c ?? '').trim().toUpperCase()), iris = head.indexOf('IRIS'), code = iris >= 0 ? iris : head.indexOf('CODGEO');
+    if (code < 0) continue;
+    const cols = []; let year = '', dec = false;
+    head.forEach((c, j) => { const m = /^(?:(DISP|DEC)_)?(MED|Q2|TP60|D1|D9|RD|GI)(\d\d)$/.exec(c); if (m) { cols.push([m[2] === 'Q2' ? 'MED' : m[2], j]); year = '20' + m[3]; dec ||= m[1] === 'DEC'; } });
+    if (!cols.some(c => c[0] === 'MED')) continue;
+    const map = new Map(), re = iris >= 0 ? /^\d[\dAB]\d{7}$/ : /^\d[\dAB]\d{3}$/, len = iris >= 0 ? 9 : 5;
+    for (const r of rows.slice(h + 1)) {
+      const k = String(r[code] ?? '').trim().padStart(len, '0'); if (!r[code] || !re.test(k)) continue;
+      const v = {}; let any = false; for (const [n, j] of cols) { v[n] = filoNum(r[j]); any ||= v[n] != null; }
+      if (any) map.set(k, v);
+    }
+    return {ech: iris >= 0 ? 'iris' : 'commune', year, kind: dec ? 1 : 0, keys: Object.keys(FILO_V).filter(k => cols.some(c => c[0] === k)), map};
+  }
+  return null;
+}
+// ouvre le fichier choisi (zip, csv, xlsx ou xls) et l'associe à son échelle et à son année, lues dans les données
+async function filoAttach(file) {
+  const bad = new Error('ce fichier n\'est pas une base Filosofi de l\'Insee par Iris ou par commune. Choisissez le fichier proposé par le bouton de téléchargement, sans le modifier.');
+  const tabs = [], read = async (name, buf) => {
+    if (/\.csv$/i.test(name)) {
+      let t = new TextDecoder('utf-8').decode(buf); if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(buf);
+      const l = t.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean); if (!/^"?(IRIS|CODGEO)\b/i.test(l[0] || '')) return;
+      const sep = l[0].includes(';') ? ';' : l[0].includes('\t') ? '\t' : ',';
+      // un séparateur entre guillemets fait partie du libellé
+      const cut = s => s.includes('"') ? (s.match(sep === '\t' ? /("([^"]|"")*"|[^\t]*)(\t|$)/g : sep === ';' ? /("([^"]|"")*"|[^;]*)(;|$)/g : /("([^"]|"")*"|[^,]*)(,|$)/g) || []).map(c => (c.endsWith(sep) ? c.slice(0, -1) : c).replace(/^"|"$/g, '').replace(/""/g, '"')) : s.split(sep);
+      tabs.push(filoTable(l.map(cut)));
+    } else if (/\.xlsx?$/i.test(name)) {
+      const wb = XLSX.read(buf, {type: 'array'});
+      for (const s of wb.SheetNames) tabs.push(filoTable(XLSX.utils.sheet_to_json(wb.Sheets[s], {header: 1, raw: true, defval: null})));
+    }
+  };
+  const buf = await file.arrayBuffer();
+  try {
+    if (/\.zip$/i.test(file.name)) { for (const [n, d] of Object.entries(await unzip(buf))) await read(n, d); } else await read(file.name, new Uint8Array(buf));
+  } catch { throw bad; }
+  // une base « comparateur » contient plusieurs niveaux (régions, bassins de vie…) : les communes sont les plus nombreuses
+  const t = tabs.filter(x => x?.map.size).sort((a, b) => b.map.size - a.map.size)[0]; if (!t) throw bad;
+  FILO[t.ech][t.year] = {...FILO[t.ech][t.year], open: {...t, name: file.name}};
+  return t;
+}
+async function filoApi(terr) {
+  const dep = terr.type === 'fr', map = new Map(), K = {MED_SL: 'MED', PR_MD60: 'TP60', ...(dep ? {D1_SL: 'D1', D9_SL: 'D9', IR_D9_D1_SL: 'RD', GI_SL: 'GI'} : {})}, MAX = 10000;
+  for (let p = 1; ; p++) {
+    const q = new URLSearchParams([['GEO', dep ? 'DEP' : `${TERR[terr.type].geo}-${terr.code}*COM`], ['TIME_PERIOD', '2023'], ...Object.keys(K).map(k => ['FILOSOFI_MEASURE', k]), ['maxResult', MAX], ['page', p]]);
+    const obs = (await getJSON(`https://api.insee.fr/melodi/data/DS_FILOSOFI_CC?${q}`, 'L\'API de l\'Insee')).observations || [];
+    for (const {dimensions: d, measures: m} of obs) { const c = d.GEO.split('-').pop(), v = m.OBS_VALUE_NIVEAU?.value; if (v != null) { if (!map.has(c)) map.set(c, {}); map.get(c)[K[d.FILOSOFI_MEASURE]] = v; } }
+    if (obs.length < MAX) return {map, kind: 0, keys: Object.values(K)};
+  }
+}
+async function loadFilo(terr, ech, year, chosen, live, say) {
+  const F = FILO[ech][year]; let T, list, lost = 0;
+  if (ech === 'departement') {
+    let geo; [T, geo] = await Promise.all([filoApi(terr), fetchDeps()]); if (!live()) return false;
+    list = depList(geo, new Map([...T.map].map(([k, v]) => [k, {v}])));
+  } else {
+    // toutes les communes du territoire, pour garder les contours de celles qui n'ont pas de valeur
+    let coms; [T, coms] = await Promise.all([F.api ? filoApi(terr) : F.open, terr.type === 'com' ? new Set([terr.code]) : fetchRP(terr, 'fam', 'commune', RP_LAST).then(z => new Set(z.keys()))]);
+    if (!live()) return false;
+    say(`Données prêtes. Téléchargement des contours (${fint(coms.size)} commune${coms.size > 1 ? 's' : ''})…`);
+    const geo = await fetchContours(coms); if (!live()) return false;
+    const here = new Set(ech === 'iris' ? geo.map(f => f.properties.code_iris) : coms), zones = new Map();
+    for (const [k, v] of T.map) if (here.has(k)) zones.set(k, {q: '', v: {...v, _T: 1}}); else if (coms.has(comOf(k.slice(0, 5)))) lost++;
+    if (!zones.size) throw new Error(ech === 'iris' ? `le fichier ${year} ne contient aucun Iris de ${terr.nom}. L'Insee ne publie Filosofi par Iris que pour les communes de 5 000 habitants ou plus (10 000 jusqu'en 2019).` : `Filosofi ${year} ne donne aucune valeur pour les communes de ${terr.nom}.`);
+    say('Assemblage des zones…'); await tick();
+    ({list} = assemble(geo, zones, ech, null, true));
+  }
+  const cats = T.keys.map(k => [k, FILO_V[k][T.kind]]);
+  const head = showZones(terr, ech, list, z => Object.fromEntries(cats.map(([k, n]) => [n, z.tot(k)])),
+    {groups: cats.filter(c => chosen.includes(c[0])).map(([, n]) => ({f: n, n})), indic: true}, `, Filosofi ${year}`, `Insee, Filosofi ${year} ; contours ${ech === 'departement' ? 'IGN' : 'IGN-Insee'}`);
+  const txt = `${head}, Filosofi ${year}. Valeurs disponibles : ${cats.filter(c => chosen.includes(c[0])).map(([k, n]) => `${n}, ${fint(list.filter(z => z.tot(k) != null).length)} zones`).join(' ; ')}.`;
+  const w = lost ? `${lost} Iris ou communes du fichier n'existent plus dans les contours actuels et ont été laissés de côté.` : '';
+  log(`Filosofi : ${terr.nom} (${terr.code}). ${txt}`); if (w) log(w, 'warn');
+  showMsg([txt, w].filter(Boolean).join(' '), !!w);
+  return true;
+}
+{
+  const dlg = $('#dInsee'), pane = $('#pFil'), st = $('#vMsg'), yr = $('#vYr');
+  const say = (t, warn) => { st.hidden = !t; st.textContent = t || ''; st.classList.toggle('w', !!warn); };
+  const ech = () => $('input[name=vEch]:checked').value, F = () => FILO[ech()][yr.value], chosen = () => $$('#vCats input:checked').map(i => i.value);
+  let J = null, terr = () => null;
+  const sync = () => { $('#vLoad').disabled = $('#vRun').disabled = !(!J?.loading && terr() && chosen().length && (F().api || F().open)); };
+  const file = () => {
+    const f = F(), o = f.open; $('#vLoc').hidden = !!f.api;
+    if (!f.api) {
+      $('#vLocT').textContent = o ? `Fichier ouvert : ${o.name} (${fint(o.map.size)} ${ech() === 'iris' ? 'Iris' : 'communes'}). Il reste sur votre ordinateur, rien n'est envoyé.` : 'L\'Insee ne permet pas de lire ce fichier à distance. Téléchargez-le une fois, puis choisissez-le ici, sans le décompresser. Il reste sur votre ordinateur.';
+      $('#vLocA').hidden = $('#vLocP').hidden = !f.dl; if (f.dl) { $('#vLocA').href = f.dl; $('#vLocP').href = f.page; }
+      $('#vLocA').textContent = `Télécharger le fichier ${yr.value}`; $('#vLocB').textContent = o ? 'Choisir un autre fichier' : 'Choisir le fichier téléchargé';
+    }
+    const T = f.api || !o ? {keys: ech() === 'departement' ? Object.keys(FILO_V) : ['MED', 'TP60'], kind: 0} : o, old = $$('#vCats input').length ? chosen() : ['MED', 'TP60'];
+    $('#vCats').innerHTML = T.keys.map(k => `<label class="chk"><input type="checkbox" value="${k}" ${old.includes(k) ? 'checked' : ''}>${esc(FILO_V[k][T.kind])}</label>`).join('');
+    sync();
+  };
+  const years = () => {
+    const l = Object.keys(FILO[ech()]).sort().reverse(), old = yr.value;
+    yr.innerHTML = l.map(y => `<option value="${y}">${y}${FILO[ech()][y].api ? '' : ' (fichier à télécharger)'}</option>`).join(''); yr.value = FILO[ech()][old]?.open ? old : l[0];
+    file();
+  };
+  yr.onchange = () => { say(''); file(); }; $('#vCats').onchange = sync;
+  $$('input[name=vEch]').forEach(r => r.onchange = () => { say(''); years(); });
+  terr = terrPicker('v', say, sync, t => { scaleFor(t, 'vEch'); if (t !== 'com' && t !== 'fr') $('input[name=vEch][value=commune]').checked = true; years(); });
+  J = dialogJob(pane, say, sync, 'Filosofi');
+  $('#vLocB').onclick = () => $('#vLocF').click();
+  $('#vLocF').onchange = async e => {
+    const f = e.target.files[0], asked = [ech(), yr.value]; e.target.value = ''; if (!f) return;
+    say('Ouverture du fichier…'); await tick();
+    try {
+      const t = await filoAttach(f), r = $(`input[name=vEch][value=${t.ech}]`), same = asked[0] === t.ech && asked[1] === t.year;
+      if (r.disabled) { say(`Ce fichier donne des valeurs par commune : choisissez un territoire plus grand qu'une commune.`, true); return; }
+      r.checked = true; years(); yr.value = t.year; file();
+      say([same ? '' : `Ce fichier est celui de ${t.year}, par ${t.ech === 'iris' ? 'Iris' : 'commune'} : le choix a été adapté.`, t.kind ? 'Il porte sur les revenus déclarés, avant impôts et prestations, et non sur le niveau de vie.' : ''].filter(Boolean).join(' '));
+    } catch (err) { say(cap(err.message), true); }
+  };
+  const go = thenRun => { const t = terr(), args = [ech(), yr.value, chosen()]; if (t) J.run(async (live, say2) => {
+    if (!await loadFilo(t, ...args, live, say2)) return;
+    say(''); dlg.close(); if (thenRun) run();
+  }); };
+  $('#vLoad').onclick = () => go(false); $('#vRun').onclick = () => go(true);
+  SRC.filo = {terr, open() {}, q: '#vQ'};
+  years();
+}
+{
+  // une seule fenêtre, la source vient du menu ; le territoire choisi suit d'une source à l'autre
+  const TTL = {rp: 'Recensement de la population', det: 'Fichier détail', filo: 'Filosofi'}, PANE = {rp: '#pRP', det: '#pDet', filo: '#pFil'};
+  let cur = 'rp';
+  const open = k => {
+    const t = SRC[cur].terr(); if (k !== cur && t) SRC[k].terr.set(t);
+    cur = k; $('#iTitle').textContent = `Données Insee : ${TTL[k]}`;
+    for (const p in PANE) $(PANE[p]).hidden = p !== k;
+    SRC[k].open(); $('#dInsee').showModal(); $('#dInsee .dc').scrollTop = 0; $(SRC[k].q).focus();
+  };
+  for (const k in TTL) ACT[`insee:${k}`] = () => open(k);
+
+  // sous-menus : survol, clic ou clavier ; un court délai laisse passer la souris en diagonale
+  const menu = $('#mIns').closest('details'), flies = [];
+  const arrows = (box, e) => {
+    const items = [...box.children], i = items.indexOf(document.activeElement), n = items.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n].focus(); }
+  };
+  let timer;
+  for (const [top, sub] of [[$('#mIns'), $('#mInsL')], [$('#mImp'), $('#mImpL')]]) {
+    const hide = () => { sub.hidden = true; top.setAttribute('aria-expanded', 'false'); };
+    const show = () => {
+      clearTimeout(timer); flies.forEach(f => { if (f !== hide) f(); }); if (!sub.hidden) return;
+      sub.hidden = false; top.setAttribute('aria-expanded', 'true');
+      const r = top.getBoundingClientRect(), w = sub.offsetWidth, h = sub.offsetHeight, right = r.right + w <= innerWidth - 4, left = r.left - w >= 4;
+      sub.style.left = (right ? r.right - 1 : left ? r.left - w + 1 : Math.max(4, innerWidth - w - 4)) + 'px';
+      sub.style.top = Math.max(4, Math.min(innerHeight - h - 4, right || left ? r.top - 3 : r.bottom)) + 'px';
+    };
+    flies.push(hide);
+    top.addEventListener('mouseenter', () => { clearTimeout(timer); if (flies.length && $$('.mfly .mlist:not([hidden])').some(o => o !== sub)) timer = setTimeout(show, 200); else show(); });
+    top.addEventListener('click', e => { e.stopPropagation(); show(); if (!e.detail) sub.children[0].focus(); });
+    top.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); show(); sub.children[0].focus(); } });
+    sub.addEventListener('mouseenter', () => clearTimeout(timer));
+    sub.addEventListener('keydown', e => { arrows(sub, e); if (e.key === 'ArrowLeft') { e.preventDefault(); top.focus(); hide(); } });
+  }
+  const hideAll = () => { clearTimeout(timer); flies.forEach(f => f()); };
+  menu.querySelector('.mlist').addEventListener('mouseover', e => { if (!e.target.closest('.mfly')) { clearTimeout(timer); timer = setTimeout(hideAll, 250); } });
+  menu.addEventListener('toggle', () => { if (!menu.open) hideAll(); });
+
+  // import : un format par choix ; les mêmes choix s'ouvrent sous les boutons d'import
+  const FMT = {shp: ['#fGeo', '.zip,.shp,.shx,.dbf,.prj,.cpg', true], json: ['#fGeo', '.geojson,.json', false], csv: ['#fTab', '.csv,.txt', false], xls: ['#fTab', '.xlsx,.xls', false]};
+  for (const k in FMT) ACT[`imp:${k}`] = () => { const [id, ext, multi] = FMT[k], f = $(id); f.accept = ext; f.multiple = multi; f.click(); };
+  const pop = document.createElement('div'); pop.className = 'mlist'; pop.id = 'impPop'; pop.hidden = true; pop.setAttribute('aria-label', 'Formats à importer');
+  pop.innerHTML = $('#mImpL').innerHTML; document.body.append(pop);
+  let from = null;
+  const shut = () => { if (!from) return; pop.hidden = true; from.setAttribute('aria-expanded', 'false'); from = null; };
+  $$('.impB').forEach(b => b.addEventListener('click', e => {
+    if (from === b) { shut(); return; }
+    shut(); from = b; pop.hidden = false; b.setAttribute('aria-expanded', 'true');
+    const r = b.getBoundingClientRect(), under = r.bottom + pop.offsetHeight <= innerHeight - 4;
+    pop.style.left = Math.max(4, Math.min(innerWidth - pop.offsetWidth - 4, r.left)) + 'px'; pop.style.top = Math.max(4, under ? r.bottom + 1 : r.top - pop.offsetHeight - 1) + 'px';
+    if (!e.detail) pop.children[0].focus();
+  }));
+  pop.addEventListener('keydown', e => arrows(pop, e));
+  document.addEventListener('click', e => { if (!e.target.closest('.impB')) shut(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && from) { const b = from; shut(); b.focus(); } });
+  addEventListener('resize', shut); document.addEventListener('scroll', shut, true);
+}
+
+/* ---------- Tableau de l'utilisateur (Excel, CSV) placé sur les contours de l'IGN, trouvés d'après ses codes Insee ---------- */
+const IGN_ECH = {
+  iris: {n: 9, re: /^(0[1-9]|[1-8]\d|9[0-5]|2[AB]|97[1-6])\d{6,7}$/, hint: /iris/i},
+  commune: {n: 5, re: /^(0[1-9]|[1-8]\d|9[0-5]|2[AB]|97[1-6])\d{2,3}$/, hint: /com|insee|codgeo|depcom/i},
+  departement: {n: 2, re: /^(0[1-9]|[1-8]\d|9[0-5]|2[AB])$/, hint: /dep|dép/i}
+};
+// code remis en forme : Excel supprime souvent le zéro du début ; vide si ce n'est pas un code de ce niveau
+function ignCode(v, ech) {
+  const {n, re} = IGN_ECH[ech]; let s = String(v ?? '').replace(/\s/g, '').toUpperCase();
+  if (s.length === n - 1 && /^[1-9]\d*$/.test(s)) s = '0' + s;
+  return s.length === n && re.test(s) ? s : '';
+}
+// colonne et niveau les plus vraisemblables : codes valides, tous différents, titre évocateur
+function ignGuess(rows, cols) {
+  let best = null;
+  for (const c of cols) for (const ech in IGN_ECH) {
+    const l = rows.map(r => ignCode(r[c], ech)).filter(Boolean), ok = l.length / rows.length, uni = new Set(l).size / (l.length || 1);
+    if (ok < .6) continue;
+    const s = ok + uni + (IGN_ECH[ech].hint.test(c) ? 1 : /code|insee|geo|^id/i.test(c) ? .7 : 0) + (c === cols[0] ? .2 : 0);
+    if (s >= (ech === 'departement' ? 2.5 : 2) && (!best || s > best.s)) best = {c, ech, s};
+  }
+  return best;
+}
+const ARR = /^(751|6938|132)\d+$/;
+async function wfsAdmin(layer, filt) {
+  const q = new URLSearchParams({service: 'WFS', version: '2.0.0', request: 'GetFeature', typenames: `ADMINEXPRESS-COG-CARTO.LATEST:${layer}`, outputFormat: 'application/json', srsName: 'EPSG:4326', count: '5000', cql_filter: filt});
+  return (await getJSON(`https://data.geopf.fr/wfs/ows?${q}`, 'Le service de l\'IGN')).features.map(f => ({id: f.properties.code_insee, lab: f.properties.nom_officiel, geometry: f.geometry}));
+}
+// contours des zones demandées : liste de {id, lab, geometry}
+async function ignZones(codes, ech) {
+  if (ech === 'departement') return (await fetchDeps()).map(f => ({id: f.properties.code_insee, lab: f.properties.nom_officiel, geometry: f.geometry}));
+  const deps = [...new Set([...codes].filter(c => ech === 'iris' || !ARR.test(c)).map(depOf))];
+  if (ech === 'iris') {
+    if (deps.length > 25) throw new Error(`ce tableau couvre ${deps.length} départements : c'est trop de contours d'Iris pour une seule carte (25 au plus).`);
+    return (await fetchContours(new Set([...codes].map(c => c.slice(0, 5))))).map(({properties: p, geometry}) => ({id: p.code_iris, lab: p.nom_iris, com: p.code_insee, nomC: p.nom_commune, geometry}));
+  }
+  const jobs = Object.values(PLM).filter(([p]) => [...codes].some(c => ARR.test(c) && c.startsWith(p))).map(([p]) => () => wfsAdmin('arrondissement_municipal', `code_insee LIKE '${p}%'`));
+  let base = [];
+  // au-delà de cinq départements : contours simplifiés livrés avec Cgreg pour la métropole
+  const local = deps.length > 5 ? deps.filter(d => d.length === 2) : [];
+  if (local.length) { if (!window.CGREG_COM?.contours) await addScript('lib/communes-contours.js'); base = comShapes().filter(z => codes.has(z.id)); }
+  deps.filter(d => !local.includes(d)).forEach(d => jobs.push(() => wfsAdmin('commune', `code_insee LIKE '${d}%'`)));
+  const res = [];
+  await Promise.all([0, 1, 2].map(async () => { while (jobs.length) res.push(await jobs.shift()()); }));
+  return base.concat(...res);
+}
+const few = (l, n = 8) => l.slice(0, n).join(', ') + (l.length > n ? ` et ${fint(l.length - n)} autre${l.length - n > 1 ? 's' : ''}` : '');
+async function loadIgn(rows, file, col, ech, live, say) {
+  const at = new Map(), bad = [], twice = new Set();
+  for (const r of rows) {
+    const c = ignCode(r[col], ech);
+    if (!c) { if (Object.values(r).some(v => v != null && v !== '')) bad.push(String(r[col] ?? '') || '(vide)'); } else if (at.has(c)) twice.add(c); else at.set(c, r);
+  }
+  if (!at.size) throw new Error(`la colonne « ${col} » ne contient pas de codes de ce niveau. Choisissez une autre colonne ou d'autres zones.`);
+  if (twice.size) throw new Error(`il faut une seule ligne par zone. Ces codes reviennent plusieurs fois : ${few([...twice])}.`);
+  // Paris, Lyon et Marseille : la ville entière et ses arrondissements se recouvriraient
+  if (ech === 'commune') for (const k in PLM) if (at.has(k) && [...at.keys()].some(c => ARR.test(c) && c.startsWith(PLM[k][0]))) { at.delete(k); bad.push(`${k} (${PLM[k][1]} est déjà présente par arrondissement)`); }
+  const all = await ignZones(new Set(at.keys()), ech); if (!live()) return false;
+  const seen = new Set(), list = all.filter(z => at.has(z.id) && !seen.has(z.id) && seen.add(z.id)).sort((a, b) => a.id < b.id ? -1 : 1);
+  const lost = [...at.keys()].filter(c => !seen.has(c)).concat(bad);
+  if (!list.length) throw new Error('aucun code du tableau ne correspond aux contours de l\'IGN. Vérifiez la colonne et les zones choisies.');
+  say(`Affichage de ${fint(list.length)} zones…`); await tick();
+  const own = new Set([ECH[ech][1], ECH[ech][2], ...(ech === 'iris' ? ['CODE_COMMUNE', 'COMMUNE'] : [])]);
+  const keys = [...new Set(rows.flatMap(r => Object.keys(r)))].filter(k => k !== col).map(k => [k, own.has(k) ? k + '_tab' : k]);
+  const head = showZones({nom: file.replace(/\.[^.]+$/, '')}, ech, list, z => { const r = at.get(z.id); return Object.fromEntries(keys.map(([k, n]) => [n, r[k] ?? null])); }, {}, '', ech === 'iris' ? 'Contours Iris IGN-Insee' : 'Contours IGN');
+  const old = ech !== 'departement' && lost.length - bad.length > at.size * .05;
+  const txt = `${head}. ${lost.length ? `${fint(lost.length)} ligne${lost.length > 1 ? 's' : ''} du tableau sans contour : ${few(lost)}.${old ? ' Le tableau suit peut-être un découpage plus ancien.' : ''}` : 'Toutes les lignes du tableau ont un contour.'}`;
+  log(`Tableau « ${file} » placé sur les contours de l'IGN. ${head}.`);
+  if (lost.length) log(`Lignes sans contour (${lost.length}) : ${few(lost, 300)}.`, 'warn');
+  showMsg(txt, lost.length > 0);
+  return true;
+}
+{
+  const dlg = $('#dIgn'), st = $('#gMsg'), col = $('#gCol'), ech = $('#gEch');
+  const say = (t, warn) => { st.hidden = !t; st.textContent = t || ''; st.classList.toggle('w', !!warn); };
+  let T = null, J = null;
+  const sync = () => { $('#gRun').disabled = !!J?.loading || !T || !col.value; col.disabled = ech.disabled = !T; };
+  const count = () => { const n = T.rows.filter(r => ignCode(r[col.value], ech.value)).length, un = {iris: 'Iris', commune: 'communes', departement: 'départements'}[ech.value]; say(n ? `${fint(n)} ligne${n > 1 ? 's' : ''} sur ${fint(T.rows.length)} avec un code reconnu (${un}).` : 'Aucun code reconnu dans cette colonne pour ces zones.', !n); };
+  const give = (rows, name) => {
+    if (!rows.length) throw new Error('le tableau est vide.');
+    const cols = [...new Set(rows.flatMap(r => Object.keys(r)))], g = ignGuess(rows, cols);
+    T = {rows, name}; $('#gName').textContent = $('#gName').title = name;
+    col.innerHTML = opt(cols, g?.c || cols[0]); if (g) ech.value = g.ech;
+    if (g) count(); else say('Aucune colonne de codes Insee n\'a été reconnue. Choisissez-la dans la liste.', true);
+    sync();
+  };
+  J = dialogJob($('#pIgn'), say, sync, 'Contours de l\'IGN');
+  col.onchange = () => { const g = ignGuess(T.rows, [col.value]); if (g) ech.value = g.ech; count(); };
+  ech.onchange = count;
+  $('#gFile').onclick = () => $('#gF').click();
+  $('#gF').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    say('Lecture du tableau…');
+    try { give(await readTable(f), f.name); } catch (err) { T = null; col.innerHTML = ''; $('#gName').textContent = ''; say(`Lecture du tableau impossible : ${err.message}`, true); sync(); }
+  };
+  $('#gRun').onclick = () => J.run(async (live, say2) => { if (!await loadIgn(T.rows, T.name, col.value, ech.value, live, say2)) return; say(''); dlg.close(); });
+  // un tableau déjà ouvert seul est repris ; sinon, le fichier est à choisir
+  $('#gOpen').onclick = () => {
+    T = null; col.innerHTML = ''; $('#gName').textContent = $('#gName').title = ''; say(''); sync(); dlg.showModal();
+    if (S.fc && S.nogeo) { give(S.fc.features.map(f => ({...f.properties})), S.name); (T && !$('#gRun').disabled ? $('#gRun') : col).focus(); } else $('#gFile').focus();
+  };
+  sync();
 }
 
 /* demarrage : interface vierge */

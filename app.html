@@ -724,6 +724,9 @@ dialog dd{margin:2px 0 0}
   <header><span id="gTitle">Ajouter les contours de l'IGN</span><button class="btn" data-close="dIgn">Fermer</button></header>
   <div class="dc">
     <div class="inse" id="pIgn">
+    <fieldset id="gBk" hidden><legend>Carte affichée</legend>
+      <button class="btn" type="button" id="gFill" style="justify-self:start"><svg class="i"><use href="#i-map"/></svg>Compléter la carte avec les communes manquantes</button>
+    </fieldset>
     <fieldset><legend>Tableau (Excel ou CSV)</legend>
       <div class="gfile"><button class="btn" type="button" id="gFile"><svg class="i"><use href="#i-open"/></svg>Choisir un fichier…</button><span id="gName"></span></div>
       <input type="file" id="gF" accept=".xlsx,.xls,.csv,.txt" hidden aria-label="Tableau à cartographier">
@@ -932,7 +935,8 @@ const S = {
   id: '', lab: '', groups: [], ref: 'sum', refField: '',
   ind: Object.fromEntries(Object.values(IND).flat().map(d => [d[0], !!d[2]])),
   res: null, view: 'outline', sel: -1, sels: new Set(), crs: '', tab: 'table', sort: null,
-  lay: {zones: true, ov: true}, logs: [],
+  lay: {zones: true, ov: true, bk: true}, logs: [],
+  bk: null, scope: null, // communes sans données, dessinées sous la couche d'analyse ; communes du territoire chargé
   man: {}, zsb: [-2, -1, 1, 2], lastMeth: 'quantile'
 };
 
@@ -1120,7 +1124,7 @@ async function readTable(file) {
   return rows;
 }
 
-const clearAutoSrc = () => { if (S.autoSrc && $('#rSrc').value === S.autoSrc) $('#rSrc').value = ''; S.autoSrc = ''; S.legT = {}; };
+const clearAutoSrc = () => { if (S.autoSrc && $('#rSrc').value === S.autoSrc) $('#rSrc').value = ''; S.autoSrc = ''; S.legT = {}; S.bk = S.scope = null; };
 function setData(fc, name, preset, crs = '') {
   S.crs = crs; S.sels = new Set(); S.nogeo = false;
   fc.features = fc.features.filter(f => f.geometry && /Polygon/.test(f.geometry.type));
@@ -1851,8 +1855,8 @@ function busy(on, txt, v) {
 // Carte
 const svg = d3.select('#map');
 svg.html(`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--map)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--zstroke)" stroke-width="1.2"/></pattern></defs>
-<rect id="bgr" width="100%" height="100%" fill="var(--map)"/><g id="gm"><g id="gz"></g><g id="go"></g><g id="gs"></g></g><g id="deco"></g>`);
-const gm = svg.select('#gm'), gz = svg.select('#gz'), go = svg.select('#go'), gs = svg.select('#gs'), deco = svg.select('#deco');
+<rect id="bgr" width="100%" height="100%" fill="var(--map)"/><g id="gm"><g id="gb"></g><g id="gz"></g><g id="go"></g><g id="gs"></g></g><g id="deco"></g>`);
+const BKC = '#d9d9d9', gm = svg.select('#gm'), gb = svg.select('#gb'), gz = svg.select('#gz'), go = svg.select('#go'), gs = svg.select('#gs'), deco = svg.select('#deco');
 let proj = null, path = null, dpath = null, dK = 1, zt = d3.zoomIdentity, MW = 0, MH = 0, zTimer = null;
 // Grandes couches : le tracé affiché saute les sommets à moins de 0,35 pixel du précédent.
 // Les calculs utilisent toujours la géométrie complète ; le tracé est refait après chaque zoom.
@@ -1873,7 +1877,7 @@ function makeDPath() {
   dpath = tol2 ? d3.geoPath({stream: s => pr.stream(simplifier(tol2)(s))}) : path;
 }
 // après un zoom : tracé détaillé pour les zones visibles, tracé de base (zoom 100 %) pour les autres
-let baseD = null, baseOv = null;
+let baseD = null, baseOv = null, baseBk = null;
 function redrawShapes() {
   makeDPath();
   const a = zt.invert([0, 0]), b = zt.invert([MW, MH]), fine = zt.k > 1.3;
@@ -1884,6 +1888,7 @@ function redrawShapes() {
   };
   if (baseD) sel(gz, baseD);
   if (baseOv) sel(go, baseOv);
+  if (baseBk) sel(gb, baseBk);
 }
 const zoom = d3.zoom().scaleExtent([.5, 60]).on('zoom', e => { zt = e.transform; gm.attr('transform', zt); drawDeco(); $('#sZoom').textContent = Math.round(zt.k * 100) + ' %'; })
   .on('end', () => { if (!S.big || !S.fc) return; clearTimeout(zTimer); if (zt.k > 1.3 || dK > 1.3) zTimer = setTimeout(redrawShapes, 150); });
@@ -1899,17 +1904,21 @@ function buildProjection() {
   else if (pt === 'eqr') proj = d3.geoEquirectangular();
   else { const c = d3.geoCentroid(S.fc); proj = d3.geoConicConformal().parallels([c[1] - 2, c[1] + 2]).rotate([-c[0], 0]); }
   const right = MW > 700 ? 30 : 12;
-  proj.fitExtent([[50, 56], [MW - right, MH - 30]], S.fc);
+  proj.fitExtent([[50, 56], [MW - right, MH - 30]], S.bk ? {type: 'FeatureCollection', features: [...S.fc.features, ...S.bk.feats]} : S.fc);
   path = d3.geoPath(proj);
   $('#sProj').textContent = S.planar ? 'aucune (coordonnées planes)' : $('#tProj').selectedOptions[0].text;
   $('#tProj').disabled = S.planar;
 }
 function drawMap() {
+  if (!S.fc || S.nogeo) gb.html('');
   if (!S.fc) { gz.html(''); go.html(''); gs.html(''); deco.html(''); return; }
   if (S.nogeo) { gz.html(''); go.html(''); gs.html(''); drawDeco(); return; }
   const k0 = zt; zt = d3.zoomIdentity; makeDPath(); zt = k0;
   const ovf = S.overlay && S.lay.ov ? S.overlay.features : [];
   baseD = S.big ? S.fc.features.map(f => dpath(f)) : null; baseOv = S.big ? ovf.map(f => dpath(f)) : null;
+  const bkf = S.bk && S.lay.bk ? S.bk.feats : [];
+  baseBk = S.big ? bkf.map(f => dpath(f)) : null;
+  gb.selectAll('path').data(bkf).join('path').attr('fill', BKC).attr('stroke', '#ffffff').attr('stroke-width', .5).attr('vector-effect', 'non-scaling-stroke').attr('d', (d, i) => baseBk ? baseBk[i] : dpath(d));
   gz.selectAll('path').data(S.fc.features).join('path').attr('class', 'z').attr('d', (d, i) => baseD ? baseD[i] : dpath(d)).attr('data-i', (d, i) => i);
   go.selectAll('path').data(ovf).join('path').attr('class', 'ov').attr('d', (d, i) => baseOv ? baseOv[i] : dpath(d));
   if (S.big && zt.k > 1.3) redrawShapes();
@@ -2406,8 +2415,9 @@ function drawDeco() {
   const title = $('#rTitle').value.trim() || ST.title;
   $('#docTitle').textContent = title;
   deco.append('text').attr('x', 52).attr('y', 30).attr('font-size', 16).attr('font-weight', 600).text(title);
-  if ($('#oLeg').checked && ST.legend.length) {
-    const L = ST.legend, h = 18, x = 14, note = $('#oMeth').checked && ST.meth ? `Discrétisation : ${ST.meth[0].toLowerCase()}${ST.meth.slice(1)}` : '', nh = note ? 15 : 0;
+  const bkL = S.bk && S.lay.bk ? [{c: BKC, l: 'Données non disponibles', n: S.bk.feats.length}] : [];
+  if ($('#oLeg').checked && ST.legend.length + bkL.length) {
+    const L = [...ST.legend, ...bkL], h = 18, x = 14, note = $('#oMeth').checked && ST.meth ? `Discrétisation : ${ST.meth[0].toLowerCase()}${ST.meth.slice(1)}` : '', nh = note ? 15 : 0;
     const y = MH - 22 - L.length * h - 30 - nh, g = deco.append('g').attr('transform', `translate(${x},${y})`);
     // un titre long passe à la ligne
     const tt = g.append('text').attr('font-size', 12).attr('font-weight', 600), wide = s => tt.text(s).node().getComputedTextLength(), lines = [''];
@@ -2468,14 +2478,22 @@ gz.on('mousemove', e => {
   else if (ST?.val && ST.val[i] != null) line = ST.fv(ST.val[i]);
   else if (r && j < 0) line = 'Exclue du calcul';
   tip.innerHTML = `<b>${esc(p[S.lab] ?? p[S.id] ?? 'Zone ' + i)}</b><span>${esc(S.id ? S.id + ' ' + (p[S.id] ?? '') : '')}</span>${line ? '<br>' + esc(line) : ''}`;
+  putTip(e);
+}).on('mouseleave', () => tip.style.display = 'none')
+  .on('click', e => { const i = +e.target.getAttribute('data-i'); if (!isNaN(i)) select(i, false, e.ctrlKey || e.metaKey || e.shiftKey); });
+gb.on('mousemove', e => {
+  const p = d3.select(e.target).datum()?.properties; if (!p) return;
+  tip.innerHTML = `<b>${esc(p.lab)}</b><span>${esc(p.id)}</span><br>Données non disponibles`;
+  putTip(e);
+}).on('mouseleave', () => tip.style.display = 'none');
+function putTip(e) {
   const b = $('#mapwrap').getBoundingClientRect();
   let x = e.clientX - b.left + 14, y = e.clientY - b.top + 14;
   tip.style.display = 'block';
   if (x + tip.offsetWidth > b.width - 6) x -= tip.offsetWidth + 28;
   if (y + tip.offsetHeight > b.height - 6) y -= tip.offsetHeight + 28;
   tip.style.left = x + 'px'; tip.style.top = y + 'px';
-}).on('mouseleave', () => tip.style.display = 'none')
-  .on('click', e => { const i = +e.target.getAttribute('data-i'); if (!isNaN(i)) select(i, false, e.ctrlKey || e.metaKey || e.shiftKey); });
+}
 svg.on('mousemove.cur', e => {
   if (!proj || S.nogeo) return;
   const [mx, my] = d3.pointer(e), c = proj.invert(zt.invert([mx, my]));
@@ -2728,10 +2746,16 @@ function syncSide() {
   $$('#grpList input[data-g]').forEach(c => { const l = c.closest('label'), k = norm(c.dataset.g + ' ' + (gsel.get(c.dataset.g) || '')); l.dataset.k = k; l.nextElementSibling.dataset.k = k; });
   filterGroups();
   $('#layBox').innerHTML = (fc ? `<label><input type="checkbox" id="lZ" ${S.lay.zones ? 'checked' : ''}><span class="lg" style="background:linear-gradient(90deg,#2166ac,#f2f2f2,#b2182b)"></span><span title="${esc(S.name)} : couche d'analyse">${esc(S.name)}</span><small>${fc.features.length}</small><button class="lrm" id="rmZ" title="Retirer la couche d'analyse" aria-label="Retirer la couche d'analyse">✕</button></label>` : '') +
-    (S.overlay ? `<label><input type="checkbox" id="lO" ${S.lay.ov ? 'checked' : ''}><span class="lg" style="border:2px solid var(--ink)"></span>${esc(S.ovName)}<small>limites</small><button class="lrm" id="rmO" title="Retirer la couche d'habillage" aria-label="Retirer la couche d'habillage">✕</button></label>` : '') || '<span class="k">Aucune couche.</span>';
+    (S.overlay ? `<label><input type="checkbox" id="lO" ${S.lay.ov ? 'checked' : ''}><span class="lg" style="border:2px solid var(--ink)"></span>${esc(S.ovName)}<small>limites</small><button class="lrm" id="rmO" title="Retirer la couche d'habillage" aria-label="Retirer la couche d'habillage">✕</button></label>` : '') +
+    (S.bk ? `<label><input type="checkbox" id="lB" ${S.lay.bk ? 'checked' : ''}><span class="lg" style="background:${BKC}"></span>Communes sans données<small>${S.bk.feats.length}</small><button class="lrm" id="rmB" title="Retirer les communes sans données" aria-label="Retirer les communes sans données">✕</button></label>` : '') || '<span class="k">Aucune couche.</span>';
   // retrait d'une couche : premier clic « Retirer ? », second clic pour confirmer
   const confirmRm = (b, act) => { if (!b) return; b.onclick = e => { e.preventDefault(); e.stopPropagation(); if (b.classList.contains('ask')) return act(); b.classList.add('ask'); b.textContent = 'Retirer ?'; setTimeout(() => { if (b.isConnected) { b.classList.remove('ask'); b.textContent = '✕'; } }, 3000); }; };
   confirmRm($('#rmO'), () => { log(`Couche d'habillage « ${S.ovName} » retirée.`); S.overlay = null; S.ovName = ''; drawMap(); syncSide(); });
+  confirmRm($('#rmB'), () => {
+    if (S.bk.ov && S.overlay === S.bk.ov) [S.overlay, S.ovName] = S.bk.old;
+    S.bk = null; log('Communes sans données retirées de la carte.'); buildProjection(); drawMap(); syncSide();
+  });
+  if ($('#lB')) $('#lB').onchange = e => { S.lay.bk = e.target.checked; drawMap(); };
   confirmRm($('#rmZ'), () => {
     const nm = S.name;
     if (S.overlay) {
@@ -3341,7 +3365,7 @@ function showZones(terr, ech, list, vals, preset, name, src) {
   const w = $('#wZone'), nw = feats.length > 10000 ? '0.05' : '0.3';
   if (['0.3', '0.05'].includes(w.value) && w.value !== nw) { w.value = nw; w.oninput(); }
   S.tabName = ''; setData(fc, `${terr.nom}, ${zl}${name}`, {id: idF, lab: labF, text: [idF, 'CODE_COMMUNE'], ...preset});
-  S.autoSrc = $('#rSrc').value = src;
+  S.autoSrc = $('#rSrc').value = src; S.scope = terr.coms || null;
   drawDeco();
   $('#joinBox').innerHTML = '';
   return `${fint(feats.length)} ${zl} ${ech === 'commune' ? 'chargées' : 'chargés'}`;
@@ -3389,6 +3413,7 @@ async function loadInsee(terr, thKey, ech, year, chosen, types, live, say) {
   }
   const names = ech === 'quartier' ? await quartierNames() : null; if (!live()) return false;
   say('Assemblage des zones…'); await tick();
+  terr = {...terr, coms: new Set([...zones].map(([k, z]) => z.c || comOf(k.slice(0, 5))))};
   const {list, miss, lost, recutN, out} = assemble(geo, zones, ech, names, false, types?.set);
   if (!list.length) throw new Error('les contours de l\'IGN et les données de l\'Insee ne correspondent pas pour ce territoire.');
   const head = showZones(terr, ech, list, rpVals(th, cats),
@@ -3768,7 +3793,7 @@ function fdCount(mem, spec) {
     const zones = new Map([...R.zones].map(([k, z]) => [k, {q: z.q, v: {...z.v}}])), {list, lost, recutN} = assemble(geo, zones, R.E, names, true, R.sp.types?.set, R.offs), {sp} = R;
     const usable = sp.names.map((n, i) => [n, 'g' + i]), all = R.K.all; let weak = 0;
     const src = `Insee, recensement ${R.Y}, fichier détail${R.K === FDK.log ? ' Logements' : ''}${sp.txt ? ` (${sp.txt.length > 90 ? sp.txt.slice(0, 88) + '…' : sp.txt})` : ''} ; contours Iris IGN-Insee`;
-    const head = showZones(R.t, R.E, list, z => { const n = z.tot('_n'), ko = n != null && n < min; if (ko && n > 0) weak++; return {[all]: z.tot('_T'), [R.K.seen]: n, ...Object.fromEntries(usable.map(([f, c]) => [f, ko ? null : z.tot(c)]))}; },
+    const head = showZones({...R.t, coms: R.T.coms}, R.E, list, z => { const n = z.tot('_n'), ko = n != null && n < min; if (ko && n > 0) weak++; return {[all]: z.tot('_T'), [R.K.seen]: n, ...Object.fromEntries(usable.map(([f, c]) => [f, ko ? null : z.tot(c)]))}; },
       {groups: usable.map(([f]) => ({f, n: f})), ...(usable.length < 2 || $('#dRef').value === 'all' ? {ref: 'field', refField: all} : {})}, `, ${R.K === FDK.log ? 'logements ' : ''}${R.Y}`, src);
     const txt = `${head}, fichier détail ${R.K === FDK.log ? 'Logements ' : ''}${R.Y} : ${sp.what}${sp.txt ? `. Filtres : ${sp.txt}` : ''}.${recutTxt(recutN, R.E)}`;
     const w = [weak && `${weak} zone(s) sous le seuil de ${min} ${R.K.u} ${R.K.enq} sont exclues du calcul.`, lost && `${lost} zone(s) sans contour ont été laissées de côté.`].filter(Boolean).join(' ');
@@ -4064,6 +4089,51 @@ async function ignZones(codes, ech) {
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) res.push(await jobs.shift()()); }));
   return base.concat(...res);
 }
+// communes présentes sur la carte, d'après les codes Insee de la couche ; null si elle n'en a pas
+function shownComs() {
+  if (!S.fc || S.nogeo || S.planar) return null;
+  const rows = S.fc.features.map(f => f.properties);
+  let c = 'CODE_COMMUNE' in rows[0] ? 'CODE_COMMUNE' : '', ech = 'commune';
+  if (!c) { const g = ignGuess(rows, S.fields); if (!g || g.ech === 'departement') return null; ({c, ech} = g); }
+  const s = new Set(rows.map(r => ignCode(r[c], ech)).filter(Boolean).map(k => k.slice(0, 5)));
+  return new Set([...s].map(comOf)).size > 1 ? s : null; // une seule commune : rien à compléter autour
+}
+// habillage : communes du territoire chargé (à défaut, des départements affichés) absentes de la couche.
+// Elles restent hors de la couche d'analyse : aucun indice n'en dépend.
+async function fillComs(live, say) {
+  const fc = S.fc, shown = shownComs(), scope = S.scope, have = new Set([...shown].flatMap(c => [c, comOf(c)]));
+  const want = scope ? [...scope].filter(c => !have.has(c)) : null;
+  if (want && !want.length) throw new Error('il ne manque aucune commune sur cette carte.');
+  say('Téléchargement des contours des communes…');
+  // mêmes contours que la couche affichée, pour que les limites se superposent exactement
+  let zs;
+  if (/Iris IGN-Insee/.test(S.autoSrc || '')) {
+    const deps = [...new Set([...(want || have)].map(depOf))];
+    const geo = want ? await fetchContours(want) : (await Promise.all(deps.map(d => wfsIris(`code_insee LIKE '${d}%'`)))).flat();
+    zs = [...d3.group(geo, f => comOf(f.properties.code_insee))].map(([id, l]) => ({id, lab: PLM[id]?.[1] || l[0].properties.nom_commune, geometry: l.length === 1 ? l[0].geometry : dissolve(l.map(f => f.geometry))}));
+  } else {
+    const deps = [...new Set([...(want || have)].map(depOf))], local = deps.length > 5 ? deps.filter(d => d.length === 2) : [];
+    if (local.length && !window.CGREG_COM?.contours) await addScript('lib/communes-contours.js');
+    zs = local.length ? comShapes().filter(z => local.includes(depOf(z.id))) : [];
+    for (const d of deps) if (!local.includes(d)) zs = zs.concat(await wfsAdmin('commune', `code_insee LIKE '${d}%'`));
+  }
+  if (!live() || S.fc !== fc) return false;
+  const ok = want && new Set(want), seen = new Set();
+  const feats = zs.filter(z => z.geometry && !have.has(z.id) && (!ok || ok.has(z.id)) && !seen.has(z.id) && seen.add(z.id))
+    .map(z => ({type: 'Feature', properties: {id: z.id, lab: z.lab}, geometry: {type: z.geometry.type, coordinates: z.geometry.coordinates}}));
+  if (!feats.length) throw new Error('il ne manque aucune commune sur cette carte.');
+  rewind({type: 'FeatureCollection', features: feats});
+  S.bk = {feats}; S.lay.bk = true;
+  // les limites des départements suivent la carte complétée
+  if (S.overlay && S.ovName === 'Limites des départements') {
+    S.bk.old = [S.overlay, S.ovName];
+    S.overlay = S.bk.ov = meshBy({features: [...S.fc.features, ...feats]}, f => depOf(String(f.properties.CODE_COMMUNE ?? f.properties.id)));
+  }
+  buildProjection(); svg.call(zoom.transform, d3.zoomIdentity); drawMap(); syncSide();
+  const n = feats.length, txt = `${fint(n)} commune${n > 1 ? 's' : ''} sans données ajoutée${n > 1 ? 's' : ''} en gris sur la carte. Elle${n > 1 ? 's' : ''} n'entre${n > 1 ? 'nt' : ''} pas dans les calculs.`;
+  log(txt); showMsg(txt, false);
+  return true;
+}
 const few = (l, n = 8) => l.slice(0, n).join(', ') + (l.length > n ? ` et ${fint(l.length - n)} autre${l.length - n > 1 ? 's' : ''}` : '');
 async function loadIgn(rows, file, col, ech, live, say) {
   const at = new Map(), bad = [], twice = new Set();
@@ -4094,7 +4164,7 @@ async function loadIgn(rows, file, col, ech, live, say) {
   const dlg = $('#dIgn'), st = $('#gMsg'), col = $('#gCol'), ech = $('#gEch');
   const say = (t, warn) => { st.hidden = !t; st.textContent = t || ''; st.classList.toggle('w', !!warn); };
   let T = null, J = null;
-  const sync = () => { $('#gRun').disabled = !!J?.loading || !T || !col.value; col.disabled = ech.disabled = !T; };
+  const sync = () => { $('#gFill').disabled = !!J?.loading; $('#gRun').disabled = !!J?.loading || !T || !col.value; col.disabled = ech.disabled = !T; };
   const count = () => { const n = T.rows.filter(r => ignCode(r[col.value], ech.value)).length, un = {iris: 'Iris', commune: 'communes', departement: 'départements'}[ech.value]; say(n ? `${fint(n)} ligne${n > 1 ? 's' : ''} sur ${fint(T.rows.length)} avec un code reconnu (${un}).` : 'Aucun code reconnu dans cette colonne pour ces zones.', !n); };
   const give = (rows, name) => {
     if (!rows.length) throw new Error('le tableau est vide.');
@@ -4114,10 +4184,12 @@ async function loadIgn(rows, file, col, ech, live, say) {
     try { give(await readTable(f), f.name); } catch (err) { T = null; col.innerHTML = ''; $('#gName').textContent = ''; say(`Lecture du tableau impossible : ${err.message}`, true); sync(); }
   };
   $('#gRun').onclick = () => J.run(async (live, say2) => { if (!await loadIgn(T.rows, T.name, col.value, ech.value, live, say2)) return; say(''); dlg.close(); });
+  $('#gFill').onclick = () => J.run(async (live, say2) => { if (!await fillComs(live, say2)) return; say(''); dlg.close(); });
   // un tableau déjà ouvert seul est repris ; sinon, le fichier est à choisir
   $('#gOpen').onclick = () => {
-    T = null; col.innerHTML = ''; $('#gName').textContent = $('#gName').title = ''; say(''); sync(); dlg.showModal();
-    if (S.fc && S.nogeo) { give(S.fc.features.map(f => ({...f.properties})), S.name); (T && !$('#gRun').disabled ? $('#gRun') : col).focus(); } else $('#gFile').focus();
+    T = null; col.innerHTML = ''; $('#gName').textContent = $('#gName').title = ''; say(''); sync(); $('#gBk').hidden = !!S.bk || !shownComs(); dlg.showModal();
+    if (!$('#gBk').hidden) $('#gFill').focus();
+    else if (S.fc && S.nogeo) { give(S.fc.features.map(f => ({...f.properties})), S.name); (T && !$('#gRun').disabled ? $('#gRun') : col).focus(); } else $('#gFile').focus();
   };
   sync();
 }
